@@ -528,9 +528,9 @@ def build(records, thumbs, st):
     sub(r'(' + ID + r')\.jsx\("button",\{type:"button",className:"fx-tut-toggle"',
         lambda m: m.group(1) + '.jsx("button",{type:"button",className:"fx-tut-toggle fx-walk-start",'
                   'onClick:()=>{window.fxWalkthrough&&window.fxWalkthrough.start()},children:"Guided walkthrough"}),' + m.group(0), 'walkthrough button')
-    # The tutorial is the site's only page: its rail lists nothing else.
+    # The site publishes the tutorial and Brief Curator only; the rail lists those two.
     sub(r'\[\["pa","Performance Analyst","PA-demo-v4\.html"\],\["recruiter".*?"Brief_Curator\.html#monitor"\]\]',
-        '[["pa","Performance Analyst","PA-tutorial-v1.html"]]', 'rail pages')
+        '[["pa","Performance Analyst","PA-tutorial-v1.html"],["brief","Brief Curator","Brief_Curator.html#monitor"]]', 'rail pages')
     sub(r'<title>[^<]*</title>', '<title>Performance Analyst · Tutorial</title>', 'title')
     end = s.rindex('</body>')
     notice = (NOTICE.replace('{{RULE_TITLE}}', html.escape(rules[0][0])).replace('{{RULE_EVIDENCE}}', html.escape(rules[0][1]))
