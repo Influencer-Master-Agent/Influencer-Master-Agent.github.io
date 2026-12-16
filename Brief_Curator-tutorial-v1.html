@@ -1,0 +1,545 @@
+<!doctype html>
+<!-- End-picture mockup + tutorial (v1). Not the older Brief_Curator.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief Curator</title>
+<link rel="stylesheet" href="shared/tutorial/fonts.css">
+<link rel="stylesheet" href="shared/tutorial/app.css">
+<link rel="stylesheet" href="shared/tutorial/walk.css">
+<style>
+/* Page-specific pieces; the shell and components are in shared/tutorial/app.css. */
+main { min-width: 0; }
+.steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
+.steps li { display: flex; align-items: center; gap: 8px; }
+.steps li + li::before { content: ""; width: 24px; height: 1px; background: var(--line); }
+.steps i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #eef0f4; font: 700 11px/1 var(--f-body); }
+.steps .is-on { color: var(--ink); font-weight: 700; } .steps .is-on i { background: var(--blue); color: #fff; }
+.steps .is-done i { background: #dbeaff; color: var(--blue); }
+.crumb { margin-bottom: 16px; font-size: 14px; }
+.head-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.bar { height: 4px; margin: 4px 0; border-radius: 2px; background: #e6e8ee; overflow: hidden; } .bar > i { display: block; height: 100%; background: #636b77; }
+.avs { display: flex; } .avs .av { margin-right: -6px; border: 2px solid #fff; }
+.lbl { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-weight: 700; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px 24px; padding: 24px; }
+.form > .wide { grid-column: 1 / -1; }
+.form > div { min-width: 0; } .form .row > .field { flex: 1 1 120px; min-width: 0; }
+.tray { position: sticky; bottom: 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 16px; padding: 14px 20px; }
+.pillx { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border: 1px solid var(--line); border-radius: 1000px; font-size: 13px; background: #fff; }
+.pillx .av { width: 22px; height: 22px; } .pillx button { border: 0; background: none; color: var(--muted); padding: 0 2px; }
+.gen { max-width: 520px; margin: 80px auto; text-align: center; }
+.gen .bar { height: 6px; margin: 14px auto 8px; max-width: 240px; } .gen .bar > i { background: var(--blue); transition: width .5s; }
+.gen .card { margin-top: 28px; padding: 22px 24px; text-align: left; }
+/* Content Creation Guide */
+.guide { background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.guide__bar { display: flex; justify-content: space-between; padding: 12px 28px; background: #2f7df6; color: #fff; font: 700 14px/1.4 var(--f-head); }
+.guide__bar span { font: 400 12px/1.6 var(--f-body); opacity: .8; }
+.guide__who { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 24px 28px 14px; }
+.guide__who .av { width: 56px; height: 56px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c9d7f5; }
+.guide__who h2 { font: 700 24px/1.2 var(--f-head); }
+.pill { display: inline-block; margin-left: 8px; padding: 4px 12px; border-radius: 1000px; background: #2f7df6; color: #fff; font: 700 11px/1.4 var(--f-body); letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; }
+.pager { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.pager button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 4px; background: #fff; } .pager button:disabled { opacity: .35; cursor: default; }
+.pager .btn { width: auto; border: 0; background: #2f7df6; color: #fff; }
+.bio { margin: 0 28px 18px; padding: 14px 16px; background: var(--head); border: 1px solid var(--line-soft); border-radius: 6px; color: var(--dim); font-size: 14px; line-height: 1.5; }
+.sec { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 28px; background: var(--head); color: #2f7df6; font: 700 14px/1.4 var(--f-head); }
+.sec small { color: var(--muted); font: 400 12px/1.4 var(--f-body); }
+.pad { padding: 22px 28px; }
+.pad h3 { font: 700 18px/1.3 var(--f-head); margin-bottom: 6px; }
+.tri { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 16px; background: var(--head); border: 1px solid var(--line-soft); border-radius: 6px; }
+.tri > div { padding: 16px; font-size: 14px; color: var(--dim); }
+.cap { display: block; margin-bottom: 6px; color: var(--ink); font: 700 11px/1.4 var(--f-body); letter-spacing: .04em; text-transform: uppercase; }
+.hash { display: inline-block; margin: 0 4px 4px 0; padding: 1px 6px; border: 1px solid #c9dcfb; border-radius: 4px; background: #eef5ff; color: #2f7df6; font-size: 12px; }
+.diag { border: 1px solid var(--line-soft); border-radius: 8px; }
+.diag__top { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.diag__top > div { padding: 18px 20px; border-right: 1px solid var(--line-soft); } .diag__top > div:last-child { border-right: 0; }
+.er-bar { position: relative; height: 8px; margin: 12px 0 18px; border-radius: 4px; background: #e6e8ee; }
+.er-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #2f6fde; }
+.er-bar > b { position: absolute; top: -2px; left: 25%; width: 3px; height: 12px; background: #fff; }
+.er-bar > span { position: absolute; top: 12px; left: 25%; transform: translateX(-30%); color: var(--muted); font-size: 11px; white-space: nowrap; }
+.er-num { font: 700 26px/1 var(--f-head); color: #2f6fde; }
+.kv { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; } .kv b { display: block; font: 700 18px/1.1 var(--f-head); } .kv small { color: var(--muted); font-size: 12px; }
+.trait { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.trait span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; background: #f7f8fa; font-size: 12px; }
+.trait span:first-child { font-weight: 700; border-color: transparent; }
+.trait--0 span:first-child { background: #e3efff; color: #1e5fbf; } .trait--1 span:first-child { background: #e2f0f4; color: #17647a; } .trait--2 span:first-child { background: #fdebdc; color: #b4530a; }
+.strip { padding: 16px 20px; border-top: 1px solid var(--line-soft); }
+.strip__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; color: var(--dim); font: 700 11px/1.4 var(--f-body); letter-spacing: .04em; text-transform: uppercase; }
+.strip__head small { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 12px; }
+.strip__head button { margin-left: auto; border: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 700; text-transform: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.tile__img { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: #e9eaee; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.tile__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile__info { position: absolute; inset: 0; display: none; align-content: center; gap: 4px; padding: 12px; background: rgba(38, 49, 68, .86); color: #fff; font-size: 12px; text-align: left; }
+.tile:hover .tile__info, .tile:focus-within .tile__info { display: grid; }
+.tile__info b { float: right; }
+.tile__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+.tile__foot button { height: 22px; padding: 0 8px; border: 0; border-radius: 4px; background: #2f7df6; color: #fff; font-size: 11px; white-space: nowrap; }
+.premise { padding: 18px 20px; border: 1px solid #cfe0fb; border-radius: 8px; background: linear-gradient(#e9f2ff, #fff); }
+.premise p { max-width: 760px; margin-top: 6px; color: var(--dim); font-size: 14px; line-height: 1.5; }
+.acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.acts > div { padding: 16px; border: 1px solid var(--line-soft); border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); font-size: 13px; }
+.acts h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 700 15px/1.2 var(--f-head); } .acts h4 small { display: block; color: var(--muted); font: 400 11px/1.3 var(--f-body); }
+.acts h4 i { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; background: #2f7df6; color: #fff; font: 700 11px/1 var(--f-body); }
+.acts em { display: block; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line-soft); color: var(--dim); }
+.acts ul { margin: 0; padding-left: 16px; } .acts li { margin-bottom: 6px; } .acts li::marker { color: #2f7df6; }
+.dd { margin-top: 20px; border: 1px solid var(--line-soft); border-radius: 8px; }
+.dd__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border-bottom: 1px solid var(--line-soft); }
+.dd__head p { max-width: 520px; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); } .tabs button { padding: 6px 14px; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 15px; }
+.tabs .is-on { color: #2f7df6; font-weight: 700; border-color: #2f7df6; } .tabs button:disabled { color: #b9bec7; cursor: default; }
+.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .areas { grid-template-columns: 1fr; } }
+.areas > div { padding: 18px 20px; border-bottom: 1px solid var(--line-soft); border-right: 1px solid var(--line-soft); }
+.areas h4 { margin: 0 0 10px; font: 700 15px/1.3 var(--f-head); }
+.item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.45; }
+.item > i { flex: 0 0 16px; height: 16px; margin-top: 2px; border-radius: 3px; display: grid; place-items: center; font: 700 10px/1 var(--f-body); font-style: normal; background: #dcf5e3; color: var(--good); }
+.item.is-no > i { background: #eef0f4; color: var(--muted); } .item.is-no .ed { color: var(--muted); }
+.item .ed { flex: 1 1 auto; }
+.why { position: relative; flex: 0 0 auto; color: #b0b5be; font-size: 12px; cursor: help; }
+.why > span { position: absolute; right: 0; bottom: 20px; z-index: 5; display: none; width: 260px; padding: 10px 12px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.45; }
+.why:hover > span, .why:focus > span { display: block; }
+.dd__note { padding: 10px 20px; background: var(--head); color: var(--muted); font-size: 12px; border-radius: 0 0 8px 8px; }
+[contenteditable="true"] { outline: 1px dashed #2f7df6; outline-offset: 2px; border-radius: 3px; }
+.gfoot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 28px 24px; padding: 14px 18px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--head); font-size: 13px; color: var(--dim); }
+.gfoot .btn { margin-left: 0; } .gfoot .grow + .btn { margin-left: auto; }
+/* Cluster detail */
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid var(--line-soft); }
+.terms > div { padding: 14px 24px; font-size: 14px; } .terms small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+.ptile { display: flex; gap: 10px; align-items: center; width: 200px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 6px; background: #fff; text-align: left; font-size: 12px; }
+.ptile.is-on { border: 2px solid var(--blue); padding: 5px; } .ptile img { width: 52px; height: 52px; border-radius: 4px; object-fit: cover; }
+.ptile b { display: block; font: 700 15px/1.3 var(--f-head); }
+.two { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 2fr); gap: 20px; margin-top: 20px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.check > i { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--f-body); font-style: normal; background: #dcf5e3; color: var(--good); }
+.check.is-miss > i { background: #fde4e1; color: var(--bad); }
+.check small { display: block; color: var(--dim); font-size: 13px; }
+.perf { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 10px; font-size: 12px; color: var(--muted); } .perf b { display: block; margin-top: 4px; color: var(--ink); font: 700 16px/1.2 var(--f-head); }
+.dlg { width: min(420px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); color: var(--ink); }
+.dlg::backdrop { background: rgba(0, 0, 0, .5); } .dlg h2 { font: 700 20px/1.3 var(--f-head); margin-bottom: 8px; }
+@media (max-width: 767px) { .guide__who, .pad { padding-left: 16px; padding-right: 16px; } .bio, .gfoot { margin-left: 16px; margin-right: 16px; } .sec, .guide__bar { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Agents">
+    <button type="button" class="side__top" aria-label="Menu" title="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h10M3 10h10M3 15h10"/><path d="M15.5 7.5 18 10l-2.5 2.5" fill="currentColor"/></svg></button>
+    <a href="PA-tutorial-v1.html" aria-label="Performance Analyst" title="Performance Analyst"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M3 11h3v6H3zM8.5 6h3v11h-3zM14 2.5h3V17h-3z"/></svg></a>
+    <a href="Brief_Curator-tutorial-v1.html" aria-current="page" aria-label="Brief Curator" title="Brief Curator"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z"/></svg></a>
+    <a href="Influencer_Recruiter-tutorial-v1.html" aria-label="Influencer Recruiter" title="Influencer Recruiter"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="7.5" cy="6.5" r="3.2"/><path d="M1.5 16.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z"/><circle cx="14" cy="7.5" r="2.4"/><path d="M14.6 16.5h3.9c0-2.7-1.9-4.6-4.5-4.6-.5 0-1 .1-1.400.2 1.200 1.100 2 2.600 2 4.400z"/></svg></a>
+    <div class="side__foot"><span class="side__me" style="margin:0 auto" title="Tutorial account">S</span></div>
+  </aside>
+  <main>
+    <header class="page-head">
+      <div><h1>Brief Curator</h1><p>AI content creation guide for influencer campaigns</p></div>
+      <div class="page-head__actions" id="actions"></div>
+    </header>
+    <div class="content">
+      <div id="view"></div>
+      <p class="foot-note">Tutorial mockup. All Influencers, posts and figures are imaginary.</p>
+    </div>
+  </main>
+</div>
+<dialog class="dlg" id="send-dlg">
+  <h2 id="send-title"></h2>
+  <p class="muted">In this tutorial nothing is sent.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:20px">
+    <button type="button" class="btn btn--line btn--sm" data-act="send-cancel">Cancel</button>
+    <button type="button" class="btn btn--sm" data-act="send-ok">Send</button>
+  </div>
+</dialog>
+<script src="shared/tutorial/sedm-data.js"></script>
+<script src="shared/tutorial/walk.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.SEDM, P = D.people, byId = {};
+  P.forEach(function (p) { byId[p.id] = p; });
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n)); };
+  var dots = function (d) { return d.replace(/-/g, '.'); }, md = function (d) { return d.slice(5).replace('-', '.'); };
+  var first = function (p) { return p.name.split(' ')[0]; };
+  var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var ranked = P.slice().sort(function (a, b) { return b.er - a.er; });
+  function rank(p) {
+    var r = ranked.indexOf(p) + 1, n = P.length;
+    return r <= n / 2 ? 'Top ' + Math.ceil(r / n * 100) + '% in subsidiary' : 'Bottom ' + Math.ceil((n - r + 1) / n * 100) + '% in subsidiary';
+  }
+  var PRODUCTS = ['Galaxy Book', 'Galaxy Buds', 'Galaxy S Series', 'Galaxy Watch', 'Galaxy Z Flip', 'Galaxy Z Fold'];
+  var CAMPAIGNS = {
+    first: { name: 'First Take #withGalaxy', from: '2026-09-14', to: '2026-09-30', products: ['Galaxy S Series'], tags: '#withGalaxy #TeamGalaxy #FirstTake',
+      cxp: [['Scene', 24], ['Daily Life', 11], ['Demo/Explanation', 16], ['Video Length', 1], ['Background', 2], ['Editing Elements', 3], ['Collaboration', 8]],
+      basics: 'Feeds are full of edited, filtered and generated content, and audiences trust it less. This campaign makes the Galaxy camera the answer: creators capture a moment exactly as they lived it and let the camera do what editing used to.',
+      direction: 'Keep the first take: no filters, no restaging. Let the camera and zoom carry the shot, and show one on-screen camera UI moment as proof of capture. Natural light only.' },
+    summer: { name: 'Summer Soundcheck', from: '2026-07-01', to: '2026-07-31', products: ['Galaxy Buds', 'Galaxy Watch'], tags: '#withGalaxy #TeamGalaxy #SummerSoundcheck',
+      cxp: [['Scene', 12], ['Daily Life', 9], ['Sound', 6], ['Collaboration', 4]],
+      basics: 'Summer is when people take their music outside. Creators show the one track that sets up their day, with Galaxy Buds and Galaxy Watch along for it.',
+      direction: 'Show the product in use, not on a table. Let the ambient sound drop when the music starts.' }
+  };
+  var CHECKS = [
+    ['period', 'Posting period', 'Posted in the observing period and still up', 'Posted outside the observing period'],
+    ['ad', 'Ad disclosure', 'Ad disclosure found at the start of the caption', 'No ad disclosure in the caption'],
+    ['tags', 'Mandatory hashtags', 'All mandatory hashtags are in the caption', '#SummerSoundcheck is missing from the caption'],
+    ['product', 'Products', 'A campaign product was detected in the post by the AI Labeler', 'No campaign product detected in the post']
+  ];
+  function seedPosts(id, misses) {
+    return byId[id].content.filter(function (c) { return c.thumb; }).slice(0, misses.length).map(function (c, i) {
+      // The seeded cluster observed July, so its detected posts are dated inside that window.
+      return { pid: id, channel: c.channel, date: '2026-07-' + String(Math.min(28, +c.date.slice(8))).padStart(2, '0'), thumb: c.thumb, reach: c.reach, eng: c.eng, er: c.er, miss: misses[i] };
+    });
+  }
+  var score = function (post) { return Math.round((CHECKS.length - post.miss.length) / CHECKS.length * 100); };
+  var onBrief = function (pct) { return pct >= 80; };
+  var badge = function (pct) { return '<b class="' + (onBrief(pct) ? 'up' : 'down') + '">' + pct + '%</b> <span class="small ' + (onBrief(pct) ? 'up' : 'down') + '">' + (onBrief(pct) ? 'On brief' : 'Off brief') + '</span>'; };
+  var avg = function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; };
+  function seed() {
+    return [{ id: 'summer', camp: 'summer', people: [2, 6], sent: '2026.06.24', stage: 'Closed', posts: seedPosts(2, [[], []]).concat(seedPosts(6, [['ad', 'tags'], []])) }];
+  }
+  function freshWiz() { return { campaign: '', sel: [], q: '', tier: '', pp: '', idx: 0, confirmed: {}, edits: {}, editing: false, tab: 'Instagram', hide: {}, gen: 0 }; }
+  var S = { view: 'monitor', filter: 'All', q: '', clusters: seed(), cluster: null, post: 0, wiz: freshWiz() }, genToken = 0, shown;
+
+  // ---------- Guide content: written for Mira Solenne, generated from the passion point for anyone else ----------
+  var ARCH = { Sage: 'who explains the how and why behind every post', Firestarter: 'who starts trends and gets audiences to join in',
+    Visionary: 'with a distinct, carefully composed visual style', Mirror: 'whose everyday, relatable posts feel like a friend\'s' };
+  var PP = {
+    'Photography & Film': { place: 'a rooftop at golden hour', act: 'frames a skyline shot', traits: [['Behind the lens', 'On-location shoot'], ['Handheld footage', 'Camera UI on screen'], ['Question in caption', 'Mention count']] },
+    'Music & Entertainment': { place: 'a rehearsal room before soundcheck', act: 'films the first run-through', traits: [['Live moment', 'Backstage access'], ['Own voiceover', 'Fast cuts'], ['Mention count', 'Brand tag']] },
+    'Health & Fitness': { place: 'an empty gym at sunrise', act: 'records the first set of the day', traits: [['Routine reveal', 'Progress check'], ['Single-take clip', 'On-screen timer'], ['Tip in caption', 'Emoji count']] },
+    'Food & Travel': { place: 'a street-food stall at dusk', act: 'captures the first plate as it lands', traits: [['Arrival moment', 'Local find'], ['Natural light', 'Close-up detail'], ['Location tag', 'Mention count']] },
+    'Fashion & Beauty': { place: 'a mirror-lit dressing corner', act: 'shoots the first fit check', traits: [['Get ready with me', 'Before and after'], ['Mirror shot', 'Text overlay'], ['Brand tag', 'Emoji count']] },
+    'Gaming': { place: 'a desk setup lit only by the monitor', act: 'films the first reaction of the match', traits: [['Live reaction', 'Setup tour'], ['Screen and face in frame', 'Fast cuts'], ['Clip title', 'Mention count']] },
+    'Others': { place: 'their everyday workspace', act: 'captures the first take of the day', traits: [['Daily life', 'How-to'], ['Own voiceover', 'Natural light'], ['Question in caption', 'Brand tag']] }
+  };
+  function bio(p) {
+    if (p.id === 1) return 'Mira Solenne is an imaginary travel and landscape photographer with ' + fmt(p.followers) + ' followers, known for patient, explanatory posts about how a shot was made. Their audience is the largest in ' + D.sub + ', built on location work long before the studio showcases that fill their recent feed.';
+    return p.name + ' is an imaginary ' + p.pp + ' creator ' + ARCH[p.archetype] + ', with ' + fmt(p.followers) + ' followers and ' + p.posts + ' tracked posts for ' + D.sub + ' this year.';
+  }
+  function concept(p) {
+    var n = first(p), k = PP[p.pp];
+    if (p.id === 1) return { title: 'The Shot Before the Edit', text: 'Mira is on location at first light and commits to one rule: the frame the Galaxy S Series captures is the frame that gets posted. No studio, no retouching. The video is the making of one photograph, and the camera UI on screen proves it is the first take.',
+      acts: [['Opening', 'First 0-3s', 'Mira\'s hands on the Galaxy, framing a ridge line before sunrise, breath visible in the cold air.', ['Cut to an over-the-shoulder shot as Mira raises the phone and lines up the horizon.', 'Keep only the ambient sound for the first two seconds.']],
+        ['Development', 'Mid', 'Mira walks the viewer through the choice of frame, zooming from the wide valley to one distant peak.', ['Hold on the Galaxy screen as the zoom locks onto the peak, camera UI visible.', 'Let Mira explain in one sentence why this frame, in their own voice.']],
+        ['Closing', 'End', 'Mira turns the phone to the lens and shows the unedited photo, the real scene still lit behind them.', ['Cut between the photo on screen and the view itself, same framing.', 'End on the text overlay \'First take. No filter. #FirstTake\'.']]] };
+    return { title: 'First Take, No Fix', text: n + ' is at ' + k.place + ' with the Galaxy S Series, and every frame of this video is the first take. No filter, no restaging: the camera UI on screen proves it.',
+      acts: [['Opening', 'First 0-3s', n + ' alone at ' + k.place + ', Galaxy in hand, before anything is set up.', ['Cut to a tight shot as ' + n + ' raises the Galaxy and ' + k.act + '.', 'Keep only the ambient sound for the first two seconds.']],
+        ['Development', 'Mid', n + ' keeps filming in one handheld move, natural light only.', ['Snap-zoom onto the Galaxy screen and hold on the shutter confirmation.', 'Let ' + n + ' say in one line what they are capturing and why.']],
+        ['Closing', 'End', n + ' turns the Galaxy toward the lens and shows the unedited result.', ['Cut between the result on screen and the real scene behind it.', 'End on the text overlay \'First take. No filter. #FirstTake\'.']]] };
+  }
+  function guide(p, ch) {
+    var n = first(p), k = PP[p.pp], best = p.content[0], mira = p.id === 1;
+    var a = [
+      ['Concept & Hook', [
+        [1, mira ? 'Open on Mira\'s hands framing the shot on location, then ask \'Can your phone do that?\'' : 'Open on ' + n + ' mid-take at ' + k.place + ', then ask \'Can your phone do that?\'', n + '\'s best post reached ' + best.er + '% E/R against their ' + p.er + '% average. It opens on the creator in action, not on a finished result.'],
+        [1, 'Keep the first take in the cut and say so on screen.', 'The campaign promise is an unedited moment. Stating it early gives viewers a reason to keep watching for the proof.'],
+        [0, mira ? 'Skip the finished studio showcase; Mira\'s polished pieces are where their E/R falls.' : 'Skip the polished studio opener; the unedited moment is the hook.', mira ? 'Mira\'s lowest posts by E/R are studio and showcase pieces. Their top posts all show the shot being made.' : 'Across ' + p.pp + ' in ' + D.sub + ', posts that open on a staged set sit below the passion point\'s average E/R.']]],
+      ['Production & Editing', [
+        [1, 'Let ' + n + ' narrate in their own voice, unscripted.', 'Own-voice narration is one of ' + n + '\'s high-performing content traits in the diagnostic above.'],
+        [1, 'Put a short text overlay on the cover: \'First take. No filter.\'', 'A cover that states the idea lifts taps from the feed for this content type.'],
+        [0, 'Avoid heavy colour grading or filters; they contradict the campaign.', 'Content Direction for this campaign says no filters and no restaging.']]],
+      ['Product & Message', [
+        [1, 'Show ' + n + ' holding and shooting with the Galaxy S Series.', 'The Products check on a detected post looks for the device in use, not sitting on a table.'],
+        [1, 'Name the Galaxy S Series in the voiceover, and show the camera UI once.', 'Content Direction asks for one on-screen camera UI moment as proof of capture.']]],
+      ['Caption & Distribution', [
+        [1, 'Start the caption with the ad disclosure, then #withGalaxy #TeamGalaxy #FirstTake.', 'Ad disclosure and mandatory hashtags are both checked once the post is detected.'],
+        [0, 'Skip unrelated category hashtags; they dilute ' + n + '\'s ' + p.pp + ' identity in the feed.', 'Posts from ' + n + ' with fewer, more specific hashtags sit above their average E/R.'],
+        [1, 'Post between noon and 2pm, when ' + n + '\'s followers are most active.', 'Timing is taken from when ' + n + '\'s high-performing posts were published.']]]
+    ];
+    if (ch === 'YouTube') {
+      a[0][1][0] = [1, 'Open with a five-second cold open of ' + n + ' shooting, before any title card.', 'On YouTube, ' + n + '\'s Shorts that start with action keep more viewers than those that start with a title.'];
+      a[1][1][1] = [1, 'Publish as a Short under 60 seconds, vertical, with captions on.', 'Short, captioned vertical video is where ' + p.pp + ' creators in ' + D.sub + ' earn their best YouTube E/R.'];
+      a[3][1][2] = [1, 'Put \'First Take\' and Galaxy S Series in the title, not only the description.', 'Titles drive discovery on YouTube more than hashtags do.'];
+    }
+    if (ch === 'TikTok') {
+      a[0][1][1] = [1, 'Answer one follower question about the shot in the first line of on-screen text.', 'Question-led openings are a high-performing trait for ' + n + ' on TikTok.'];
+      a[1][1][1] = [1, 'Keep a trending sound low under ' + n + '\'s own voice.', 'A familiar sound helps distribution; the voice keeps it personal.'];
+      a[3][1][2] = [0, 'Do not post after 9pm; reach for this content type drops late in the evening.', 'Taken from when ' + n + '\'s TikTok posts were published against the reach they earned.'];
+    }
+    return a;
+  }
+
+  // ---------- Views ----------
+  var who = function (p, sub) { return '<span class="who"><img class="av" src="' + p.avatar + '" alt=""><span><b>' + esc(p.name) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></span>'; };
+  function clusterName(c) { return CAMPAIGNS[c.camp].name; }
+  function monitor() {
+    var counts = { All: S.clusters.length, Sent: 0, 'In Review': 0, Closed: 0 };
+    S.clusters.forEach(function (c) { counts[c.stage] += 1; });
+    var q = S.q.trim().toLowerCase();
+    var rows = S.clusters.filter(function (c) {
+      return (S.filter === 'All' || c.stage === S.filter) && (!q || clusterName(c).toLowerCase().indexOf(q) >= 0 || c.people.some(function (id) { return byId[id].name.toLowerCase().indexOf(q) >= 0; }));
+    });
+    var posts = S.clusters.reduce(function (n, c) { return n + c.posts.length; }, 0), briefs = S.clusters.reduce(function (n, c) { return n + c.people.length; }, 0);
+    var live = S.clusters.filter(function (c) { return c.stage === 'Sent'; });
+    return '<div class="head-row"><h2 class="section-title">Monitor</h2><span class="muted small">Every brief cluster you have sent.</span></div>' +
+      '<div class="card stats" id="mon-stats">' +
+        '<div><small>Ongoing campaigns</small><b>' + live.length + '</b><span>' + (live.length ? esc(clusterName(live[0])) : 'None right now') + '</span></div>' +
+        '<div><small>Briefs sent</small><b>' + briefs + '</b><span>in ' + plural(S.clusters.length, 'cluster') + '</span></div>' +
+        '<div><small>Posts detected</small><b>' + posts + '</b><span>across every brief cluster</span></div>' +
+        '<div><small>Adherence, last 30 days</small><b>—</b><span>No posts in the last 30 days</span></div></div>' +
+      '<div class="row" style="margin:20px 0 12px"><div class="row grow">' + Object.keys(counts).map(function (k) {
+        return '<button type="button" class="chip' + (S.filter === k ? ' is-on' : '') + '" data-act="filter" data-v="' + k + '">' + k + ' <b>' + counts[k] + '</b></button>'; }).join('') + '</div>' +
+        '<input class="field" id="mon-q" type="search" style="max-width:260px" placeholder="Search cluster or Influencer..." value="' + esc(S.q) + '"></div>' +
+      '<div class="card tbl-wrap"><table class="tbl" id="mon-table"><thead><tr><th>Brief cluster</th><th>Influencers</th><th>Observing period</th><th>Briefs</th><th>Posts</th><th>Adherence</th><th>Stage</th><th></th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (c) {
+        var k = CAMPAIGNS[c.camp], closed = c.stage === 'Closed', a = Math.round(avg(c.posts.map(score)));
+        return '<tr class="is-click" data-act="open" data-id="' + c.id + '" tabindex="0"><td><b>' + esc(k.name) + '</b><br><span class="muted small">' + D.sub + ' · ' + plural(c.people.length, 'Influencer') + '</span></td>' +
+          '<td><span class="avs">' + c.people.map(function (id) { return '<img class="av" src="' + byId[id].avatar + '" alt="' + esc(byId[id].name) + '">'; }).join('') + '</span></td>' +
+          '<td style="min-width:170px">' + dots(k.from) + ' – ' + md(k.to) + '<div class="bar"><i style="width:' + (closed ? 100 : 0) + '%"></i></div><span class="muted small">' + (closed ? 'Closed ' : 'Starts ' ) + md(closed ? k.to : k.from) + '</span></td>' +
+          '<td>' + c.people.length + '<br><span class="muted small">sent ' + c.sent.slice(5) + '</span></td><td>' + c.posts.length + '</td>' +
+          '<td style="white-space:nowrap">' + (c.posts.length ? badge(a) : '—') + '</td><td><span class="tag ' + (closed ? 'tag--line' : 'tag--blue') + '">' + c.stage + '</span></td><td class="muted">›</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="muted" style="text-align:center;padding:32px">No brief clusters match.</td></tr>') + '</tbody></table></div>';
+  }
+  function detail() {
+    var c = S.cluster, k = CAMPAIGNS[c.camp], scores = c.posts.map(score), post = c.posts[S.post];
+    var ratio = avg(c.posts.map(function (x) { return x.er / byId[x.pid].er; }));
+    var x = function (r) { return '<span class="' + (r >= 1 ? 'up' : 'down') + '">' + (r >= 1 ? '▲' : '▼') + ' x' + r.toFixed(2) + '</span>'; };
+    var h = '<p class="crumb"><button type="button" class="link" data-act="monitor">Monitor</button> <span class="muted">›</span> ' + esc(k.name) + '</p>' +
+      '<div class="card"><div class="row" style="padding:20px 24px;align-items:flex-start"><div class="grow"><h2 class="section-title" style="font-size:24px">' + esc(k.name) + '</h2>' +
+        '<p class="muted small" style="margin-top:6px">' + D.sub + ' · ' + plural(c.people.length, 'Influencer') + ' · briefs sent ' + c.sent + ' <span class="tag ' + (c.stage === 'Closed' ? 'tag--line' : 'tag--blue') + '">' + c.stage + '</span></p></div>' +
+        '<div class="perf" style="margin:0;min-width:min(100%,420px)"><div>Posts in window<b>' + c.posts.length + '</b></div><div>Avg adherence<b>' + (c.posts.length ? badge(Math.round(avg(scores))) : '—') + '</b></div>' +
+        '<div>Issues<b>' + c.posts.filter(function (p) { return p.miss.length; }).length + '</b></div><div>Avg E/R vs. baseline<b>' + (c.posts.length ? x(ratio) : '—') + '</b></div></div></div>' +
+      '<div class="terms"><div><small>Observing period</small>' + dots(k.from) + ' – ' + md(k.to) + (c.stage === 'Closed' ? ' · Closed ' + md(k.to) : '') + '</div><div><small>Mandatory hashtags</small>' + esc(k.tags) + '</div>' +
+        '<div><small>Products</small>' + k.products.join(', ') + '</div><div><small>CXP point</small>' + k.cxp.slice(0, 3).map(function (c) { return c[0]; }).join(', ') + (k.cxp.length > 3 ? ' <span class="muted small">+' + (k.cxp.length - 3) + ' more</span>' : '') + '</div></div></div>' +
+      '<div class="head-row" style="margin-top:28px"><h2 class="section-title">Posts in the window</h2><span class="muted small">Pulled from the AI Labeler for posts published ' + dots(k.from) + ' – ' + md(k.to) + '. Select one to check it against the brief.</span></div>';
+    if (!c.posts.length) return h + '<div class="card muted" style="padding:32px;text-align:center">No posts detected yet. Posts published in the observing period appear here and are checked against the brief.</div>';
+    h += '<div class="card" id="post-strip">' + c.people.map(function (id) {
+      return '<div class="row" style="padding:14px 20px;border-top:1px solid var(--line-soft)"><div style="width:220px">' + who(byId[id], byId[id].tier + ' · Brief sent ' + c.sent.slice(5)) + '</div>' +
+        c.posts.map(function (p, i) { return p.pid !== id ? '' : '<button type="button" class="ptile' + (i === S.post ? ' is-on' : '') + '" data-act="post" data-i="' + i + '"><img src="' + p.thumb + '" alt=""><span>' + p.channel + '<br><span class="muted">' + md(p.date) + '</span><br>' + badge(scores[i]) + '</span></button>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+    var pp = byId[post.pid];
+    return h + '<div class="two"><div class="card" style="padding:20px"><div class="row"><h3 class="section-title grow" style="font-size:17px">' + esc(pp.name) + ' · ' + post.channel + '</h3><button type="button" class="link" title="Disabled in the tutorial">Open post</button></div>' +
+      '<p class="muted small" style="margin:4px 0 12px">' + dots(post.date) + '</p><img src="' + post.thumb + '" alt="" style="width:100%;border-radius:8px;display:block">' +
+      '<div class="perf"><div>Engagements<b>' + fmt(post.eng) + '</b></div><div>Potential reach<b>' + fmt(post.reach) + '</b></div></div></div>' +
+      '<div class="card" style="padding:20px" id="adherence"><div class="row"><div class="grow"><h3 class="section-title" style="font-size:17px">Brief adherence</h3><p class="muted small">' + CHECKS.length + ' checks from the brief · product and CXP labels from the AI Labeler</p></div><div style="font-size:22px">' + badge(scores[S.post]) + '</div></div>' +
+      CHECKS.map(function (ck) { var miss = post.miss.indexOf(ck[0]) >= 0;
+        return '<div class="check' + (miss ? ' is-miss' : '') + '"><i>' + (miss ? '✕' : '✓') + '</i><div class="grow"><b>' + ck[1] + '</b><small>' + (miss ? ck[3] : ck[2]) + '</small></div><span class="small ' + (miss ? 'down' : 'up') + '">' + (miss ? 'Missed' : 'Met') + '</span></div>'; }).join('') +
+      '<div class="row" style="margin-top:16px"><b class="grow">Performance</b><span class="muted small">Not part of the adherence score</span></div>' +
+      '<div class="perf"><div>E/R<b>' + post.er + '%</b></div><div>vs. creator baseline<b>' + x(post.er / pp.er) + '</b></div><div>vs. \'26 target<b>' + x(post.er / D.target) + '</b></div><div>Potential reach<b>' + fmt(post.reach) + '</b></div></div></div></div>';
+  }
+  function info() {
+    var k = CAMPAIGNS[S.wiz.campaign];
+    return '<div class="card" id="camp-card"><h2 class="section-title" style="padding:24px 24px 0">Campaign Info</h2><div class="form">' +
+      '<div><label class="lbl" for="camp">Campaign</label><select class="field" id="camp"><option value="">Choose a campaign</option>' + Object.keys(CAMPAIGNS).map(function (id) {
+        return '<option value="' + id + '"' + (id === S.wiz.campaign ? ' selected' : '') + '>' + esc(CAMPAIGNS[id].name) + '</option>'; }).join('') + '</select></div>' +
+      '<div><span class="lbl">Campaign Due</span><div class="row"><input class="field" type="date" aria-label="From" value="' + (k ? k.from : '') + '" readonly> – <input class="field" type="date" aria-label="To" value="' + (k ? k.to : '') + '" readonly></div></div>' +
+      '<div><span class="lbl">Product</span>' + (k ? '<div class="row">' + PRODUCTS.map(function (p) { return '<span class="btn btn--line btn--sm' + (k.products.indexOf(p) >= 0 ? ' is-on' : '') + '">' + p + '</span>'; }).join('') + '</div>' : '<p class="muted small">Pick a campaign to choose its products.</p>') + '</div>' +
+      '<div><label class="lbl" for="tags">Mandatory Hashtags</label><input class="field" id="tags" placeholder="e.g. #TeamGalaxy #GalaxyZFlip8" value="' + (k ? esc(k.tags) : '') + '" readonly></div>' +
+      '<div class="wide"><span class="lbl">CXP</span>' + (k ? '<div class="row">' + k.cxp.map(function (c) { return '<span class="btn btn--line btn--sm is-on">' + c[0] + ' <small>' + c[1] + '</small></span>'; }).join('') + '</div><p class="muted small" style="margin-top:8px">Only the CXPs linked to this campaign can be picked.</p>' : '<p class="muted small">Pick a campaign to choose its CXPs.</p>') + '</div>' +
+      '<div class="wide"><label class="lbl" for="basics">Campaign Basics</label><textarea class="field" id="basics" placeholder="Describe the campaign goals, key messages, brand direction, etc...">' + (k ? esc(k.basics) : '') + '</textarea></div>' +
+      '<div class="wide"><label class="lbl" for="direction">Content Direction <span class="muted small" style="font-weight:400">· reflected in the detailed creative Tips</span></label><textarea class="field" id="direction" placeholder="Note the scenes, materials, and staging that must appear in this campaign\'s content.">' + (k ? esc(k.direction) : '') + '</textarea></div>' +
+      '</div></div><div class="row" style="margin-top:20px"><button type="button" class="btn btn--ghost" data-act="monitor">← Back to Monitor</button><span class="grow"></span>' +
+      '<button type="button" class="btn" data-act="to-select"' + (k ? '' : ' disabled') + '>Review Influencers →</button></div>';
+  }
+  function select() {
+    var w = S.wiz, q = w.q.trim().toLowerCase();
+    var rows = P.filter(function (p) { return (!q || p.name.toLowerCase().indexOf(q) >= 0) && (!w.tier || p.tier === w.tier) && (!w.pp || p.pp === w.pp); });
+    var opt = function (v, cur) { return '<option' + (v === cur ? ' selected' : '') + '>' + v + '</option>'; };
+    return '<div class="head-row"><h2 class="section-title">Select Influencers</h2><span class="muted small">For <b>' + esc(CAMPAIGNS[w.campaign].name) + '</b> · ' + rows.length + ' of ' + P.length + ' · Max 10 selected</span></div>' +
+      '<div class="row" style="margin-bottom:12px"><input class="field grow" id="sel-q" type="search" placeholder="Search by name..." value="' + esc(w.q) + '" style="width:auto;min-width:180px">' +
+      '<select class="field" id="sel-tier" aria-label="Tier" style="width:auto"><option value="">All Tiers</option>' + ['Icon', 'Hero', 'Macro', 'Micro'].map(function (t) { return opt(t, w.tier); }).join('') + '</select>' +
+      '<select class="field" id="sel-pp" aria-label="Passion Point" style="width:auto"><option value="">All Passion Points</option>' + Object.keys(PP).map(function (t) { return opt(t, w.pp); }).join('') + '</select></div>' +
+      '<div class="card tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Name</th><th>Subs</th><th>Tier</th><th>Passion Point</th><th>Archetype</th><th class="num">E/R</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (p) { var on = w.sel.indexOf(p.id) >= 0;
+        return '<tr class="is-click' + (on ? ' is-sel' : '') + '" data-act="pick" data-id="' + p.id + '"><td><input type="checkbox" aria-label="Select ' + esc(p.name) + '"' + (on ? ' checked' : '') + '></td><td>' + who(p) + '</td><td>' + D.sub + '</td><td><span class="tag tag--' + p.tier + '">' + p.tier + '</span></td><td>' + p.pp + '</td><td>' + p.archetype + '</td><td class="num ' + (p.er >= D.target ? '' : 'down') + '">' + p.er.toFixed(2) + '%</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:32px">No Influencers match.</td></tr>') + '</tbody></table></div>' +
+      '<div class="card tray"><div class="grow"><b>' + (w.sel.length ? plural(w.sel.length, 'Influencer') + ' selected' : 'No Influencers selected') + '</b>' +
+      (w.sel.length ? ' <button type="button" class="link" data-act="clear">Clear</button><div class="row" style="margin-top:8px;gap:6px">' + w.sel.map(function (id) { return '<span class="pillx"><img class="av" src="' + byId[id].avatar + '" alt="">' + esc(byId[id].name) + '<button type="button" data-act="unpick" data-id="' + id + '" aria-label="Remove ' + esc(byId[id].name) + '">✕</button></span>'; }).join('') + '</div>'
+        : '<p class="muted small">Pick up to 10 from the table to generate their guides.</p>') + '</div>' +
+      '<button type="button" class="btn btn--ghost" data-act="to-info">← Back</button><button type="button" class="btn" data-act="generate"' + (w.sel.length ? '' : ' disabled') + '>✦ Generate Content Guide</button></div>';
+  }
+  function generating() {
+    var n = S.wiz.sel.length, g = S.wiz.gen;
+    return '<div class="gen"><b>' + (g === 0 ? 'Collecting bios... (' + n + '/' + n + ')' : 'Shaping the content strategy') + '</b><div class="bar"><i style="width:' + [12, 55, 92][g] + '%"></i></div>' +
+      '<span class="muted small">' + (g === 2 ? n : 0) + ' / ' + n + '</span><div class="card"><b class="small" style="color:var(--blue)">Did you know...</b><h3 class="section-title" style="margin:6px 0">A person in the opening frame earns the view</h3>' +
+      '<p class="muted">In this imaginary dataset, posts that open on the creator in action hold viewers longer than posts that open on a finished result.</p></div></div>';
+  }
+  function tiles(list) {
+    return '<div class="tiles">' + list.map(function (t, i) {
+      var c = t.c;
+      return '<div class="tile" tabindex="0"><div class="tile__img">' + (t.thumb ? '<img src="' + t.thumb + '" alt="">' : 'No thumbnail') +
+        '<div class="tile__info">' + (t.by ? '<span>Creator <b>' + esc(t.by) + '</b></span>' : '') + '<span>Po.Reach <b>' + fmt(c.reach) + '</b></span><span>Engagement <b>' + fmt(c.eng) + '</b></span><span>E/R <b>' + c.er + '%</b></span><span>Posting Date <b>' + dots(c.date) + '</b></span></div></div>' +
+        '<div class="tile__foot"><span>' + c.channel + ' / ' + (c.channel === 'Instagram' && i % 3 === 1 ? 'Image' : 'Video') + '</span><button type="button" title="Disabled in the tutorial">Go to post</button></div></div>';
+    }).join('') + '</div>';
+  }
+  // ponytail: a tile without its own thumbnail borrows the Influencer's next unused one, so the strips are not mostly grey. Map thumbnails to exact posts if "Go to post" ever becomes live.
+  function withThumbs(p, list) {
+    var pool = p.content.filter(function (c) { return c.thumb && list.indexOf(c) < 0; }).map(function (c) { return c.thumb; });
+    return list.map(function (c) { return { c: c, thumb: c.thumb || pool.shift() }; });
+  }
+  function guideView() {
+    var w = S.wiz, p = byId[w.sel[w.idx]], k = CAMPAIGNS[w.campaign], c = concept(p), g = guide(p, w.tab), n = w.sel.length, done = !!w.confirmed[p.id];
+    var delta = p.er - D.target, top = p.content.slice(0, 5);
+    var similar = P.filter(function (o) { return o.pp === p.pp && o !== p; }).sort(function (a, b) { return b.content[0].er - a.content[0].er; }).slice(0, 5);
+    var ed = function (key, text) { key = p.id + '|' + key; return '<span class="ed" data-k="' + esc(key) + '"' + (w.editing ? ' contenteditable="true"' : '') + '>' + esc(w.edits[key] || text) + '</span>'; };
+    var left = w.sel.filter(function (id) { return !w.confirmed[id]; });
+    return '<div class="guide"><div class="guide__bar">Brief Curator Content Creation Guide <span>' + k.from.slice(0, 7).replace('-', '.') + '</span></div>' +
+      '<div class="guide__who" id="guide-who"><img class="av" src="' + p.avatar + '" alt=""><div><h2>' + esc(p.name) + '<span class="pill">' + p.pp + '</span></h2><p class="muted" style="margin-top:4px">' + D.sub + ' | ' + p.tier + ' | ' + p.archetype + '</p></div>' +
+        '<div class="pager"><button type="button" data-act="page" data-d="-1" aria-label="Previous brief"' + (w.idx ? '' : ' disabled') + '>‹</button>' + (w.idx + 1) + ' / ' + n + '<button type="button" data-act="page" data-d="1" aria-label="Next brief"' + (w.idx < n - 1 ? '' : ' disabled') + '>›</button><button type="button" class="btn btn--sm" title="Disabled in the tutorial">Export HTML</button></div></div>' +
+      '<p class="bio">' + esc(bio(p)) + '</p>' +
+      '<div class="sec">Campaign Info <small>Period · Product · Hashtags</small></div><div class="pad"><h3>' + esc(k.name) + '</h3><p class="muted" style="font-size:14px;line-height:1.5">' + esc(k.basics) + '</p>' +
+        '<div class="tri"><div><span class="cap">Campaign period</span>' + dots(k.from) + ' – ' + dots(k.to) + '</div><div><span class="cap">Product/CXP</span>' + k.products.join(', ') + '<br><span class="small">' + k.cxp.map(function (x) { return x[0]; }).join(', ') + '</span></div>' +
+        '<div><span class="cap">Mandatory hashtags</span>' + k.tags.split(' ').map(function (t) { return '<span class="hash">' + t + '</span>'; }).join('') + '</div></div></div>' +
+      '<div class="sec">Influencer Diagnostic <small>' + D.sub + ' · ' + plural(p.posts, 'post') + ' analyzed</small></div><div class="pad"><div class="diag">' +
+        '<div class="diag__top" id="diag"><div><div class="row"><div class="grow"><b>E/R</b><br><span class="muted small">vs \'26 target</span></div><span class="tag ' + (delta >= 0 ? 'tag--ok' : 'tag--warn') + '">' + (delta >= 0 ? '▲' : '▼') + ' ' + Math.abs(delta).toFixed(1) + '%</span></div>' +
+          '<div class="er-bar"><i style="width:' + Math.min(100, p.er / (D.target * 4) * 100) + '%"></i><b></b><span>Target ' + D.target + '%</span></div><div class="er-num">' + p.er + '%</div><span class="tag tag--blue" style="margin-top:8px">' + rank(p) + '</span></div>' +
+          '<div><div class="kv"><div><b>' + fmt(p.reach / p.posts) + '</b><small>Potential Reach</small></div></div><div class="kv"><div><b>' + fmt(p.eng / p.posts) + '</b><small>Avg. Engagement</small></div></div></div>' +
+          '<div><span class="cap muted" style="color:var(--dim)">High-performing content traits</span>' + ['Concept & Hook', 'Production & Editing', 'Caption & Distribution'].map(function (t, i) {
+            return '<div class="trait trait--' + i + '"><span>' + t + '</span>' + (i === 0 ? '<span>' + p.archetype + '</span>' : '') + PP[p.pp].traits[i].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>'; }).join('') + '</div></div>' +
+        '<div id="posts"><div class="strip"><div class="strip__head">High-performing posts <small>Top ' + top.length + ' of ' + p.posts + ' by E/R</small><button type="button" data-act="hide" data-k="hp">' + (w.hide.hp ? 'Show posts ⌄' : 'Hide posts ⌃') + '</button></div>' + (w.hide.hp ? '' : tiles(withThumbs(p, top))) + '</div>' +
+        '<div class="strip"><div class="strip__head">Proven by similar creators <small>' + D.sub + ' · ' + p.pp + ' · Top ' + similar.length + ' by E/R</small><button type="button" data-act="hide" data-k="sim">' + (w.hide.sim ? 'Show posts ⌄' : 'Hide posts ⌃') + '</button></div>' +
+          (w.hide.sim ? '' : tiles(similar.map(function (o) { var t = withThumbs(o, [o.content[0]])[0]; t.by = o.name; return t; }))) + '</div></div></div></div>' +
+      '<div class="sec">Creative Concept <small>One video idea across opening, development, and closing</small></div><div class="pad"><div id="concept"><div class="premise"><span class="cap" style="color:#2f7df6">Concept premise</span><h3>' + ed('title', c.title) + '</h3><p>' + ed('premise', c.text) + '</p></div>' +
+        '<div class="acts">' + c.acts.map(function (a, i) { return '<div><h4><i>' + (i + 1) + '</i><span>' + a[0] + '<small>' + a[1] + '</small></span></h4><em>' + ed('scene' + i, a[2]) + '</em><ul>' + a[3].map(function (b, j) { return '<li>' + ed('beat' + i + j, b) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></div>' +
+        '<div class="dd" id="dodont"><div class="dd__head"><div><span class="cap" style="color:var(--dim)">Do / Don\'t · Powered by Insight Lens</span><h3>Content Creation Guide</h3><p>Do/don\'t production guidance across 4 areas, grounded in the selected Influencer\'s high-performing content.</p></div>' +
+          '<div class="tabs" role="tablist">' + ['Instagram', 'YouTube', 'TikTok', 'Facebook'].map(function (t) { return '<button type="button" role="tab" data-act="tab" data-v="' + t + '"' + (t === 'Facebook' ? ' disabled title="No connected account"' : '') + ' class="' + (t === w.tab ? 'is-on' : '') + '" aria-selected="' + (t === w.tab) + '">' + t + '</button>'; }).join('') + '</div></div>' +
+          '<div class="areas">' + g.map(function (a, i) { return '<div><h4>' + a[0] + '</h4>' + a[1].map(function (it, j) {
+            return '<div class="item' + (it[0] ? '' : ' is-no') + '"><i>' + (it[0] ? '✓' : '✕') + '</i>' + ed(w.tab + i + j, it[1]) + '<span class="why" tabindex="0" aria-label="Why this is here">ⓘ<span role="tooltip">' + esc(it[2]) + '</span></span></div>'; }).join('') + '</div>'; }).join('') + '</div>' +
+          '<div class="dd__note">ⓘ Hover any item to see the rationale behind it.</div></div></div>' +
+      '<div class="gfoot" id="guide-foot"><span class="tag ' + (w.editing ? 'tag--blue' : done ? 'tag--ok' : '') + '">' + (w.editing ? 'Editing' : done ? 'Confirmed' : 'Draft') + '</span><span class="grow">' +
+        (w.editing ? 'Click any text to edit it, then press Done editing.' : done ? (left.length ? plural(left.length, 'brief') + ' still to confirm. Next: ' + esc(byId[left[0]].name) : 'Every brief is confirmed. Send them from the top of the page.') : 'Review the brief, then confirm it.') + '</span>' +
+        (w.editing ? '<button type="button" class="btn btn--line btn--sm" data-act="edit">Done editing</button>' : '<button type="button" class="btn btn--line btn--sm" data-act="edit">✎ Edit brief</button><button type="button" class="btn btn--line btn--sm" data-act="confirm"' + (done ? ' disabled' : '') + '>' + (done ? 'Confirmed' : '✓ Confirm brief') + '</button>') + '</div>' +
+      '<div style="padding:0 28px 24px"><button type="button" class="btn btn--ghost" data-act="to-select">← Back</button></div></div>';
+  }
+  function actions() {
+    var walk = '<button type="button" class="fx-walk-start">Guided walkthrough</button>', back = '<button type="button" class="btn btn--ghost" data-act="monitor">← Monitor</button>';
+    var add = '<button type="button" class="btn" data-act="new">+ New brief cluster</button>';
+    if (S.view === 'monitor') return walk + add;
+    if (S.view === 'detail') return back + walk + add;
+    var at = { info: 0, select: 1, gen: 1, guide: 2 }[S.view], w = S.wiz, n = w.sel.length, c = w.sel.filter(function (id) { return w.confirmed[id]; }).length;
+    return back + '<ol class="steps">' + ['Campaign Info', 'Select Influencers', 'Content Guide'].map(function (t, i) { return '<li class="' + (i === at ? 'is-on' : i < at ? 'is-done' : '') + '"><i>' + (i + 1) + '</i>' + t + '</li>'; }).join('') + '</ol>' +
+      '<button type="button" class="btn btn--ghost" data-act="reset">↻ Reset</button>' + walk +
+      (S.view === 'guide' ? '<span class="row" style="gap:6px"><span class="avs">' + w.sel.map(function (id) { return '<img class="av" style="width:26px;height:26px;' + (w.confirmed[id] ? '' : 'opacity:.45') + '" src="' + byId[id].avatar + '" alt="">'; }).join('') + '</span><span class="muted small">&nbsp;<b>' + c + '</b> of ' + n + ' confirmed</span></span>' +
+        '<button type="button" class="btn" data-act="send"' + (c === n ? '' : ' disabled title="Confirm a brief to send it"') + '>✉ Send ' + plural(n, 'brief') + '</button>' : '');
+  }
+  function render() {
+    document.getElementById('actions').innerHTML = actions();
+    document.getElementById('view').innerHTML = { monitor: monitor, detail: detail, info: info, select: select, gen: generating, guide: guideView }[S.view]();
+    if (shown !== S.view) { shown = S.view; window.scrollTo(0, 0); }
+  }
+  function go(view) { genToken += 1; S.view = view; render(); }
+  function generate(done) {
+    var token = ++genToken, w = S.wiz;
+    w.idx = 0; w.confirmed = {}; w.edits = {}; w.editing = false; w.gen = 0; S.view = 'gen'; render();
+    [[800, 1], [1700, 2]].forEach(function (t) { setTimeout(function () { if (token === genToken) { w.gen = t[1]; render(); } }, t[0]); });
+    setTimeout(function () { if (token === genToken) { S.view = 'guide'; render(); if (done) done(); } }, 2500);
+  }
+  function send() {
+    var w = S.wiz;
+    S.clusters = S.clusters.filter(function (c) { return c.id !== 'new'; });
+    S.clusters.unshift({ id: 'new', camp: w.campaign, people: w.sel.slice(), sent: '2026.09.07', stage: 'Sent', posts: [] });
+    S.wiz = freshWiz(); S.filter = 'All'; S.q = ''; go('monitor');
+  }
+
+  // ---------- Events ----------
+  var ACT = {
+    monitor: function () { go('monitor'); },
+    'new': function () { S.wiz = freshWiz(); go('info'); },
+    reset: function () { S.wiz = freshWiz(); go('info'); },
+    filter: function (el) { S.filter = el.dataset.v; render(); },
+    open: function (el) { S.cluster = S.clusters.filter(function (c) { return c.id === el.dataset.id; })[0]; S.post = 0; go('detail'); },
+    post: function (el) { S.post = +el.dataset.i; render(); },
+    'to-info': function () { go('info'); },
+    'to-select': function () { if (S.wiz.campaign) go('select'); },
+    pick: function (el) { var id = +el.dataset.id, s = S.wiz.sel, i = s.indexOf(id); if (i >= 0) s.splice(i, 1); else if (s.length < 10) s.push(id); render(); },
+    unpick: function (el) { S.wiz.sel.splice(S.wiz.sel.indexOf(+el.dataset.id), 1); render(); },
+    clear: function () { S.wiz.sel = []; render(); },
+    generate: function () { if (S.wiz.sel.length) generate(); },
+    page: function (el) { S.wiz.idx += +el.dataset.d; S.wiz.editing = false; S.wiz.tab = 'Instagram'; render(); },
+    tab: function (el) { S.wiz.tab = el.dataset.v; render(); },
+    hide: function (el) { S.wiz.hide[el.dataset.k] = !S.wiz.hide[el.dataset.k]; render(); },
+    edit: function () { S.wiz.editing = !S.wiz.editing; render(); },
+    confirm: function () { S.wiz.confirmed[S.wiz.sel[S.wiz.idx]] = true; S.wiz.editing = false; render(); },
+    send: function () { document.getElementById('send-title').textContent = 'Send ' + plural(S.wiz.sel.length, 'brief') + '?'; document.getElementById('send-dlg').showModal(); },
+    'send-cancel': function () { document.getElementById('send-dlg').close(); },
+    'send-ok': function () { document.getElementById('send-dlg').close(); send(); }
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-act]');
+    if (el && !el.disabled && ACT[el.dataset.act]) ACT[el.dataset.act](el);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-act="open"]')) ACT.open(e.target); });
+  var FIELDS = { 'mon-q': function (v) { S.q = v; }, 'sel-q': function (v) { S.wiz.q = v; }, 'sel-tier': function (v) { S.wiz.tier = v; }, 'sel-pp': function (v) { S.wiz.pp = v; }, camp: function (v) { S.wiz.campaign = v; S.wiz.sel = []; } };
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.classList.contains('ed')) { S.wiz.edits[t.dataset.k] = t.textContent; return; }
+    if (!FIELDS[t.id]) return;
+    FIELDS[t.id](t.value); render();
+    var el = document.getElementById(t.id);      // the view was redrawn: put the caret back
+    el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length);
+  });
+  render();
+
+  // ---------- Guided walkthrough ----------
+  var mira = byId[1], kenji = byId[6], best = mira.content[0];
+  var alt = P.filter(function (o) { return o.pp === mira.pp && o !== mira; }).sort(function (a, b) { return b.content[0].er - a.content[0].er; })[0];
+  function base(view) { S.clusters = seed(); S.filter = 'All'; S.q = ''; S.wiz = freshWiz(); go(view || 'monitor'); }
+  function wiz(view, more) {
+    S.clusters = seed(); S.wiz = freshWiz(); S.wiz.campaign = 'first';
+    if (view !== 'info') S.wiz.sel = [1];
+    if (more) more(S.wiz);
+    go(view);
+  }
+  var camp1 = CAMPAIGNS.first;
+  FxTutorial({
+    intro: 'This walkthrough continues the Performance Analyst story: ' + D.sub + ' decided to keep Mira Solenne and fix the content, so you will build, send and follow up one brief for them.',
+    onStop: function () { go('monitor'); },
+    steps: [
+      { target: '#mon-table', enter: function () { base(); }, title: 'Where briefs live', body: [
+        'Brief Curator turns a campaign into a personal content guide for each Influencer, then checks what they post against it.',
+        'Monitor lists every brief cluster you have sent. A cluster is one campaign sent to a group of Influencers. ' + D.sub + ' has one so far, Summer Soundcheck, which is closed.',
+        'In the Performance Analyst tutorial, ' + D.sub + ' found that Mira Solenne reaches the most people but engages the fewest. The decision here is to keep them and fix the content.'] },
+      { target: '[data-act="new"]', advanceOn: '[data-act="new"]', enter: function () { base(); }, title: 'Start a new brief cluster', body: [
+        'A new cluster takes three steps: the campaign, the Influencers, then the generated guides.',
+        'Click "New brief cluster", or press Next.'] },
+      { target: '#camp-card', enter: function () { wiz('info'); }, title: 'Choose the campaign', body: [
+        'Picking a campaign fills in everything the brief must carry: the dates, the product, the mandatory hashtags and the CXP points the content should show. Here it is ' + camp1.name + '.',
+        'Campaign Basics and Content Direction are free text. Whatever is written in Content Direction is reflected in the creative tips later, so it is worth a careful read.'] },
+      { target: 'tr[data-id="1"]', enter: function () { wiz('select'); }, title: 'Choose who gets a brief', body: [
+        'Every contracted Influencer in ' + D.sub + ' is listed. Search, or filter by tier and passion point, then tick up to 10.',
+        'Mira Solenne is selected. The E/R column already shows the problem: ' + mira.er + '% against a target of ' + D.target + '%.',
+        '"Generate Content Guide" at the bottom builds one guide for each selected Influencer.'] },
+      { target: '#guide-who', enter: function () {
+          wiz('select');
+          // Nothing to point at while the guide is being generated: the spotlight steps aside until the guide is there.
+          document.querySelector('.fx-walk-spot').style.cssText = 'opacity:0';
+          generate();
+        }, title: 'One guide per Influencer', body: [
+        'Generation takes a moment: the agent reads the Influencer\'s profile and past posts, then writes a guide around this campaign.',
+        'The result is a Content Creation Guide addressed to one person. It opens with who they are and the campaign terms, so the Influencer sees the non-negotiables first.'] },
+      { target: '#diag', enter: function () { wiz('guide'); }, title: 'Read the diagnostic first', body: [
+        'This is the evidence the guide is built on. E/R is Mira\'s own engagement rate against the \'26 target: ' + mira.er + '% against ' + D.target + '%, which puts them in the ' + rank(mira).replace(' in subsidiary', '').toLowerCase() + ' of ' + D.sub + '.',
+        'Potential Reach and Avg. Engagement are per post: ' + fmt(mira.reach / mira.posts) + ' reached, ' + fmt(mira.eng / mira.posts) + ' engaged. A very large reach with little engagement is the pattern Performance Analyst flagged.',
+        'High-performing content traits are what Mira\'s better posts have in common. The guide below leans on them.'] },
+      { target: '#posts', enter: function () { wiz('guide'); }, title: 'See what already works', body: [
+        'High-performing posts are Mira\'s own top posts by E/R. The best one reached ' + best.er + '%, about ' + (best.er / mira.er).toFixed(1) + ' times their average, so this audience does respond to the right content.',
+        'Proven by similar creators shows top posts from other ' + D.sub + ' Influencers in the same passion point. ' + alt.name + ' leads at ' + alt.content[0].er + '%.',
+        'Hover a post for its figures. These two rows are the references the creative concept borrows from.'] },
+      { target: '#concept', enter: function () { wiz('guide'); }, title: 'The creative concept', body: [
+        'One video idea, written for this Influencer and this campaign. The premise is the pitch in a few sentences.',
+        'Opening, Development and Closing break it into scenes, each with the shot to open on and two directions. The first three seconds get their own card because that is where viewers decide whether to stay.'] },
+      { target: '#dodont', enter: function () { wiz('guide'); }, title: 'Do and Don\'t, per channel', body: [
+        'Production guidance in four areas. A tick is something to do, a cross is something to avoid.',
+        'Switch the tabs to see the guide for each channel the Influencer posts on. A greyed tab means no connected account.',
+        'Hover the (i) on any line to see why it is there. Each rationale points back to the diagnostic or to the campaign.'] },
+      { target: '#guide-foot', enter: function () { wiz('guide'); }, title: 'Edit, then confirm', body: [
+        'The guide is a draft until you confirm it. "Edit brief" makes the concept and every line of guidance editable in place, so you can add what only you know: a contract term, a product detail, a local event.',
+        '"Confirm brief" locks it. "Send" at the top becomes available once every brief in the cluster is confirmed.',
+        'Press Next and the walkthrough will confirm and send this one. In the tutorial nothing is actually sent.'] },
+      { target: 'tr[data-id="new"]', enter: function () { wiz('guide', function (w) { w.confirmed[1] = true; }); send(); }, title: 'The brief is out', body: [
+        'The new cluster is at the top of Monitor with the stage Sent. Its observing period is the campaign window, ' + dots(camp1.from) + ' – ' + md(camp1.to) + '.',
+        'Posts and Adherence stay empty until Mira posts. Posts published in the window are detected automatically and checked against the brief.'] },
+      { target: '#adherence', enter: function () { base(); S.cluster = S.clusters[0]; S.post = S.cluster.posts.map(score).indexOf(50); go('detail'); }, title: 'Check posts against the brief', body: [
+        'This is what a cluster looks like once posts come in. Summer Soundcheck is closed, with posts from two Influencers.',
+        'Each post is scored on the brief\'s checks. This one from ' + kenji.name + ' is at 50%: the posting period and the product are met, but the ad disclosure and a mandatory hashtag are missing.',
+        'Performance sits below and is deliberately not part of the score. Adherence says whether the brief was followed; E/R says whether it worked.'] },
+      { enter: function () { base(); }, title: 'From brief to proof', body: [
+        'That is the full loop: pick the campaign, pick the Influencers, read the diagnostic, adjust the guide, confirm, send, then check the posts.',
+        'Brief Curator covers the resolution where you keep an Influencer and fix the content. Influencer Recruiter covers the other one: finding Influencers similar to your best performers.',
+        'Every name here was imaginary, but your own subsidiary\'s page reads the same way.'] }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

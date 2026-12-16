@@ -1,7 +1,9 @@
-# GitHub Pages publishes index.html, PA-tutorial-v1.html, Brief_Curator.html,
-# shared/ and resources/. Everything listed here stays in the repository but is
+# GitHub Pages publishes index.html, the three tutorial pages (PA-tutorial-v1.html,
+# Brief_Curator-tutorial-v1.html, Influencer_Recruiter-tutorial-v1.html), shared/ and
+# resources/. The older mockups and the build scripts stay in the repository but are
 # left out of the site.
 exclude:
   - PA-demo-v4.html
   - Influencer_Recruiter.html
+  - Brief_Curator.html
   - scripts

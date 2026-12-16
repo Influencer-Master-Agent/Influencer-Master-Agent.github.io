@@ -1,0 +1,586 @@
+<!doctype html>
+<!-- End-picture mockup + tutorial (v1). Not the older Influencer_Recruiter.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Influencer Recruiter</title>
+<link rel="stylesheet" href="shared/tutorial/fonts.css">
+<link rel="stylesheet" href="shared/tutorial/app.css">
+<link rel="stylesheet" href="shared/tutorial/walk.css">
+<style>
+main { min-width: 0; }
+.page-head { border-bottom: 0; padding-bottom: 4px; }
+.tabs { display: flex; gap: 28px; flex-wrap: wrap; padding: 0 32px; border-bottom: 1px solid var(--line); }
+.tabs button { padding: 8px 0 10px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); font: 500 22px/1.2 var(--f-head); }
+.tabs button[aria-current="page"] { color: var(--blue); border-color: var(--blue); font-weight: 700; }
+.subtab { display: inline-block; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-weight: 700; }
+.subtab-row { border-bottom: 1px solid var(--line-soft); margin-bottom: 20px; }
+.stat-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line-soft); margin-bottom: 24px; }
+.stat-tabs button { padding: 0 0 8px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--dim); }
+.stat-tabs button.is-on { color: var(--ink); border-color: var(--ink); font-weight: 700; }
+.runs-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.runs-head .btn { margin-left: auto; height: 40px; }
+.plain-stats { display: flex; flex-wrap: wrap; gap: 16px 64px; padding: 4px 0 20px; border-bottom: 1px solid var(--line-soft); margin-bottom: 20px; }
+.plain-stats small { display: block; color: var(--dim); font-size: 12px; }
+.plain-stats b { display: block; margin: 4px 0 10px; font: 700 26px/1.1 var(--f-head); }
+.plain-stats span { color: var(--dim); font-size: 12px; }
+.filters { padding: 16px; background: var(--head); border: 1px solid var(--line); border-radius: 8px; }
+.frow { display: flex; gap: 8px 16px; margin-bottom: 12px; }
+.frow > small { flex: 0 0 104px; padding-top: 8px; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.frow > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fbar { display: flex; flex-wrap: wrap; gap: 10px 8px; align-items: center; }
+.dd { position: relative; }
+.dd summary { list-style: none; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.dd summary::-webkit-details-marker { display: none; }
+.dd summary::after { content: "▾"; color: var(--dim); font-size: 11px; }
+.dd.has summary { border-color: var(--blue); color: var(--blue); }
+.dd > div { position: absolute; z-index: 20; top: 40px; left: 0; min-width: 100%; padding: 6px 0; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.dd label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.toggles { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.sw { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.sw input { appearance: none; width: 34px; height: 18px; margin: 0; border-radius: 9px; background: #c9cdd4; position: relative; cursor: pointer; transition: background .15s; }
+.sw input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+.sw input:checked { background: var(--blue); } .sw input:checked::after { left: 18px; }
+.sw input:focus-visible, .star:focus-visible, .dd summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.listbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 14px; }
+.listbar .legend { position: relative; }
+.listbar .legend summary { list-style: none; width: 18px; height: 18px; border: 1px solid var(--dim); border-radius: 50%; color: var(--dim); font-size: 11px; display: grid; place-items: center; cursor: pointer; }
+.listbar .legend summary::-webkit-details-marker { display: none; }
+.listbar .legend > div { position: absolute; z-index: 20; top: 26px; left: 0; width: min(440px, 80vw); padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.12); font-size: 13px; }
+.legend dt { font-weight: 700; margin-top: 8px; } .legend dd { margin: 2px 0 0; color: var(--dim); }
+.viewsw { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
+.viewsw button { width: 40px; height: 36px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; }
+.viewsw button.is-on { background: var(--blue); color: #fff; }
+.listbar select.field { width: auto; height: 38px; }
+.listbar .btn { height: 38px; padding: 0 18px; }
+.res .tbl { min-width: 1180px; }
+.res .tbl td small { display: block; font-size: 12px; }
+.res .tbl td small.up, .res .tbl td small.down, .ccard small.up, .ccard small.down { white-space: nowrap; }
+.res .tbl td:nth-child(2) { min-width: 230px; }
+.res .tbl .badge-btn { white-space: normal; text-align: left; border-radius: 12px; max-width: 190px; }
+.plain-stats span.up, .kv span.up { color: var(--good); } .plain-stats span.down, .kv span.down { color: var(--bad); }
+.res .tbl th[title] { cursor: help; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.star { width: 28px; height: 28px; border: 0; background: none; padding: 0; color: #8a919c; display: grid; place-items: center; }
+.star.is-on { color: #f5a623; }
+.ini { display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.chs { display: flex; gap: 4px; }
+.ch { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 9px; font-weight: 700; flex: 0 0 auto; }
+.ch--Instagram { background: linear-gradient(45deg, #f9a03f, #e1306c 55%, #833ab4); } .ch--Facebook { background: #1877f2; } .ch--Youtube { background: #f00; } .ch--Tiktok, .ch--X { background: #111; }
+.badge-btn { border: 0; cursor: pointer; font-family: inherit; }
+.pager { display: flex; justify-content: center; gap: 4px; margin-top: 20px; }
+.pager button { min-width: 32px; height: 28px; border: 0; background: none; border-radius: 4px; font-size: 14px; }
+.pager button.is-on { background: #e3efff; color: var(--blue); font-weight: 700; }
+.pager button:disabled { color: #c3c7ce; cursor: default; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 12px; }
+.ccard { position: relative; padding: 16px; cursor: pointer; }
+.ccard .star { position: absolute; top: 12px; left: 10px; }
+.ccard__top { display: flex; gap: 14px; align-items: center; padding: 0 64px 0 30px; margin-bottom: 12px; }
+.ccard__top > div { min-width: 0; margin-right: -64px; } .ccard__top > div > b { display: block; padding-right: 64px; }
+.ccard__top .av { width: 72px; height: 72px; font-size: 22px; }
+.ccard__nums { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.ccard__nums small { display: block; color: var(--dim); font-size: 11px; }
+.ccard__nums b { font: 700 18px/1.2 var(--f-head); }
+.ccard__row { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; }
+.ccard__row > small { flex: 0 0 auto; color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.ccard .tag--blue.v { position: absolute; top: 14px; right: 14px; }
+.empty { padding: 48px 16px; text-align: center; color: var(--dim); }
+/* New search + progress */
+.ns-form { max-width: 520px; margin: 48px auto; display: grid; grid-template-columns: 120px 1fr 1fr; gap: 20px 12px; align-items: center; }
+.ns-form .help { grid-column: 2 / -1; text-align: right; color: var(--dim); font-size: 12px; }
+.ns-form .btn { grid-column: 3; justify-self: end; }
+.progress { max-width: 800px; margin: 8px auto; }
+.progress h2 { font: 700 20px/1.3 var(--f-head); margin: 10px 0 22px; }
+.stage { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; color: var(--dim); }
+.stage i { width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: #fff; }
+.stage.is-now { color: var(--ink); } .stage.is-now i { border-color: var(--blue); color: var(--blue); }
+.stage.is-done { color: var(--ink); } .stage.is-done i { background: var(--blue); border-color: var(--blue); color: #fff; }
+.bar { height: 4px; background: #e6e8ee; border-radius: 2px; overflow: hidden; margin: 26px 0 8px; }
+.bar > div { height: 100%; background: var(--blue); transition: width .12s linear; }
+.info { margin-top: 18px; padding: 16px; border: 1px solid var(--blue); border-radius: 8px; background: #e6f1ff; font-size: 14px; }
+.info .btn { margin-top: 12px; }
+/* Candidate page */
+.cand-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
+.cand-top .row { margin-left: auto; }
+.cand-head { display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--line-soft); margin-bottom: 20px; }
+.cand-head .av { width: 64px; height: 64px; font-size: 20px; }
+.cand-head h2 { font: 700 26px/1.2 var(--f-head); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cap { display: block; margin-bottom: 8px; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.cand-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.cand-grid .card { padding: 16px; margin-bottom: 18px; }
+.chan { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 14px 0 8px; font-size: 13px; }
+.chan b { font-size: 14px; } .chan span:last-child { margin-left: auto; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tile { border: 0; padding: 0; background: none; text-align: left; cursor: default; font-size: 11px; color: var(--dim); }
+.tile i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 2px; margin-bottom: 4px; color: rgba(255,255,255,.85); font-style: normal; font-size: 22px; }
+.perf { width: 100%; border-collapse: collapse; font-size: 14px; }
+.perf th, .perf td { padding: 9px 6px; text-align: right; }
+.perf th:first-child, .perf td:first-child { text-align: left; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.perf thead small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; }
+.perf td b { font: 700 15px/1.2 var(--f-head); }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
+.kv span { color: var(--dim); } .kv b { font-weight: 700; }
+.verdict { font: 700 20px/1.3 var(--f-head); margin-bottom: 10px; }
+.verdict.is-warn { color: var(--warn); }
+.ev { padding: 12px 0; border-top: 1px solid var(--line-soft); margin-top: 12px; font-size: 13px; }
+.ev p { margin-bottom: 4px; } .ev p b { font-size: 14px; }
+.pop { position: fixed; z-index: 30; width: 280px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.16); font-size: 13px; }
+.pop b { display: block; color: var(--warn); margin: 6px 0; font-size: 14px; }
+@media (max-width: 1000px) { .cand-grid { grid-template-columns: 1fr; } .cand-head { grid-template-columns: auto 1fr; } .cand-head > div:last-child { grid-column: 1 / -1; } .toggles { margin-left: 0; } }
+@media (max-width: 767px) { .tabs { padding: 0 16px; gap: 18px; } .tabs button { font-size: 18px; } .frow { flex-direction: column; } .frow > small { flex: none; padding: 0; } .ns-form { grid-template-columns: 1fr; margin: 24px 0; } .ns-form .help, .ns-form .btn { grid-column: auto; } }
+/* While walking, full-width targets settle in the upper part of the window so the step card fits beneath them. */
+.fx-walking :is(.runs, .ns-form, .stages, .plain-stats, .filters, .res, .cand-perf, tr[data-id]) { scroll-margin-bottom: 380px; }
+.fx-walking .content { min-height: calc(100vh + 320px); }   /* so short screens can scroll that far too */
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="AIM Intelligence">
+    <button type="button" class="side__top" aria-label="Expand sidebar" title="Disabled in the tutorial"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h10M3 10h10M3 15h10M15.5 7.5l2.5 2.5-2.5 2.5"/></svg></button>
+    <a href="PA-tutorial-v1.html" aria-label="Performance Analyst" title="Performance Analyst"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M3 11h3v6H3zM8.5 6h3v11h-3zM14 2.5h3V17h-3z"/></svg></a>
+    <a href="Brief_Curator-tutorial-v1.html" aria-label="Brief Curator" title="Brief Curator"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg></a>
+    <a href="Influencer_Recruiter-tutorial-v1.html" aria-current="page" aria-label="Influencer Recruiter" title="Influencer Recruiter"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="7.5" cy="6.5" r="3.2"/><path d="M1.5 16.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z"/><circle cx="14" cy="7.5" r="2.4" opacity=".7"/><path d="M14.3 11.2c2.5.2 4.2 2 4.2 4.6h-3.6c0-1.800-.2-3.300-.6-4.600z" opacity=".7"/></svg></a>
+    <div class="side__foot">
+      <button type="button" aria-label="Account" title="Disabled in the tutorial"><span class="side__me">S</span></button>
+      <button type="button" aria-label="Sign out" title="Disabled in the tutorial"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 2H3v12h3M7 8h7M11.5 5.5L14 8l-2.5 2.500"/></svg></button>
+    </div>
+  </aside>
+  <main>
+    <header class="page-head" id="head"></header>
+    <nav class="tabs" id="tabs" aria-label="Influencer Recruiter"></nav>
+    <div class="content">
+      <div id="view"></div>
+      <p class="foot-note">Tutorial mockup. All Influencers, posts and figures are imaginary.</p>
+    </div>
+  </main>
+</div>
+<script src="shared/tutorial/sedm-data.js"></script>
+<script src="shared/tutorial/walk.js"></script>
+<script>
+(function () {
+'use strict';
+var TARGET = SEDM.target, T2 = TARGET.toFixed(2) + '%';
+var PPS = ['Photography & Film', 'Gaming', 'Health & Fitness', 'Music & Entertainment', 'Food & Travel', 'Fashion & Beauty', 'Others'];
+var CHANNELS = ['Instagram', 'Facebook', 'Youtube', 'Tiktok', 'X'];
+var GLYPH = { Instagram: 'IG', Facebook: 'f', Youtube: '▶', Tiktok: '♪', X: 'X' };
+var TIERS = { Icon: [5e6, 6e7], Hero: [1e6, 5e6], Macro: [2e4, 9e5], Micro: [5e3, 9e4] };
+var THEMES = {
+  'Photography & Film': ['Street photography', 'Travel film', 'Analog film', 'Cinematic vlogs', 'Night photography', 'Behind the scenes', 'Portraits', 'Gear reviews', 'Landscape', 'Short films', 'Colour grading', 'Documentary', 'City life', 'Drone footage', 'Photo walks', 'Editing tips'],
+  'Gaming': ['Speedruns', 'Mobile gaming', 'Esports', 'Game reviews', 'Streaming setup', 'Indie games', 'Co-op play', 'Retro games'],
+  'Health & Fitness': ['Home workouts', 'Running', 'Yoga', 'Meal prep', 'Strength training', 'Recovery', 'Hiking', 'Cycling'],
+  'Music & Entertainment': ['Live sessions', 'Songwriting', 'Dance', 'Tour life', 'Music production', 'Comedy skits', 'Covers', 'Festival diaries'],
+  'Food & Travel': ['Street food', 'Road trips', 'Home cooking', 'Cafe hopping', 'City guides', 'Budget travel', 'Baking', 'Markets'],
+  'Fashion & Beauty': ['Thrift styling', 'Skincare', 'Outfit diaries', 'Makeup looks', 'Capsule wardrobe', 'Hair', 'Sneakers', 'Sustainable fashion'],
+  'Others': ['Daily life', 'Study vlogs', 'Home decor', 'Pets', 'DIY', 'Productivity', 'Family', 'Books']
+};
+var FIRST = ['Soren', 'Ottilie', 'Thandiwe', 'Lucan', 'Maelys', 'Ravi', 'Ines', 'Joaquim', 'Freya', 'Idris', 'Calliope', 'Matteus', 'Noor', 'Anselm', 'Saoirse', 'Tavita', 'Emre', 'Liesel', 'Okoro', 'Yuki', 'Dario', 'Petra', 'Zephyr', 'Halima', 'Bastien', 'Marisol', 'Kofi', 'Elska', 'Jovan', 'Amaru'];
+var LAST = ['Valdivieso', 'Okafor-Lind', 'Brightwater', 'Nakashima-Roy', 'Delacroy', 'Mbeki-Sorensen', 'Hartigan', 'Castellane', 'Ruanova', 'Feldspar', 'Osei-Tanaka', 'Winterbourne', 'Kaldor', 'Montrose-Ade', 'Zielinska', 'Abernathy-Cho', 'Varga-Mills', 'Solberg', 'Quintanilha', 'Ashdown', 'Iwasaki', 'Rosenkild', 'Tembo', 'Larkspur', 'Novakova', 'Eastlake', 'Farrow-Ng', 'Calderwood', 'Pemberley', 'Okonjo'];
+var BRANDS = ['Lumora Optics', 'Northpine Outdoor', 'Kestrel Coffee', 'Halden Audio', 'Solace Skincare', 'Varro Bags', 'Tidewell', 'Ember & Oak'];
+var OUTLETS = ['The Meridian Post', 'Harbour Daily', 'Northline Courier'];
+var HEADLINES = ['{n} apologises after a disputed sponsored-post disclosure', 'Local creators question {n}’s contest win', '{n} deletes post after backlash over event comments'];
+var SIGNALS = ['phone: triple-camera layout and square camera bump characteristic of iPhone Pro models', 'laptop: lid logo and keyboard layout characteristic of a MacBook', 'earbuds: white stem design characteristic of AirPods'];
+var PR_LABEL = { none: 'No signal in the collected range', unchecked: 'Could not be checked', review: 'Evidence to review' };
+var BANDS = ['Under 10K', '10K–100K', '100K–1M', 'Over 1M'];
+var LEGEND = [
+  ['Influencers', 'An external Influencer found adjacent to your contracted ones. Not yet contracted and not yet in MX MAP.'],
+  ['Followers', 'Instagram followers at the last scrape. Other channels are listed under Active on but do not count here.'],
+  ['Po.Reach', 'Estimated accounts a post could reach on Instagram, from recent post performance. An estimate, not a measured figure.'],
+  ['E/R', 'Instagram engagement rate: interactions against followers, at the last scrape. The arrow compares it to the ' + T2 + ' target.'],
+  ['Passion Point', 'Projected by us from the themes below, not assigned by anyone. The seven groups match MX MAP’s, but this candidate has no registered passion point yet, so treat it as a starting guess.'],
+  ['Theme', 'What the scraper read from a sample of this account’s recent posts, in its own wording. A sample, not the whole account, and the wording changes between runs.'],
+  ['Active on', 'Channels we could confirm an account on. A missing channel means we did not find one, not that it does not exist.'],
+  ['Competitor', 'Whether a competitor device appeared in the post images we checked. Image inference, not a confirmed fact; open a row for the evidence.'],
+  ['PR Risk', 'Whether evidence worth reviewing was collected from news or comments. Not a risk verdict; the badge opens the evidence on the candidate page.']
+];
+var SUBTITLE = {
+  runs: 'Finds external Influencers adjacent to contracted Influencers matching your conditions.',
+  'new': 'Subsidiary, tier and passion point define the run. High-performing contracted Influencers are the starting point.',
+  progress: 'External Influencers found adjacent to contracted Influencers matching these conditions.',
+  results: 'External Influencers found adjacent to contracted Influencers matching these conditions.',
+  cand: 'Candidate detail.',
+  favs: 'Candidates you starred across your runs.'
+};
+var STORY = { region: SEDM.region, sub: SEDM.sub, tier: 'Macro', pp: 'Photography & Film' };
+var OFF = ' title="Disabled in the tutorial"';
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+function rng(seed) { return function () { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function fmt(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n)); }
+function full(n) { return Math.round(n).toLocaleString('en-US'); }
+function label(c) { return [c.pp, c.sub, c.tier].filter(Boolean).join(' · '); }
+function band(n) { return BANDS[n < 1e4 ? 0 : n < 1e5 ? 1 : n < 1e6 ? 2 : 3]; }
+function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; }
+function slug(n) { return n.toLowerCase().replace(/[^a-z]+/g, '.'); }
+
+// ---------- Imaginary candidates, generated the same way every time from the run's conditions ----------
+var CANDS = {};
+var WREN = { id: 'wren', name: 'Wren Achterberg', handle: '@demo.wren.achterberg', verified: true, pending: false, followers: 520000, er: 3.41,
+  pps: ['Photography & Film'], themes: ['Street photography', 'Photo walks', 'Night photography'], channels: ['Instagram', 'Youtube', 'Tiktok'],
+  competitor: null, pr: { status: 'none', src: [] }, brands: ['Lumora Optics', 'Northpine Outdoor'] };
+var KASIMIR = { id: 'kasimir', name: 'Kasimir Thornquist', handle: '@demo.kasimir.thornquist', verified: true, pending: false, followers: 310000, er: 4.62,
+  pps: ['Photography & Film', 'Food & Travel'], themes: ['Cinematic vlogs', 'Travel film', 'Gear reviews'], channels: ['Instagram', 'Facebook', 'Tiktok', 'X'],
+  competitor: { signal: SIGNALS[0] }, pr: { status: 'review', src: ['News'] }, brands: ['Varro Bags'] };
+function buildCands(cond) {
+  var key = label(cond), r = rng(hash(key)), pick = function (a) { return a[Math.floor(r() * a.length)]; };
+  var range = TIERS[cond.tier] || [2e4, 5e6], n = 26 + Math.floor(r() * 5), used = {}, list = [];
+  for (var i = 0; i < n; i++) {
+    var name; do name = pick(FIRST) + ' ' + pick(LAST); while (used[name]); used[name] = 1;
+    var pp1 = cond.pp && r() < 0.7 ? cond.pp : pick(PPS.slice(0, 6)), pps = [pp1];
+    if (r() < 0.4) { var pp2 = pick(PPS.slice(0, 6)); if (pp2 !== pp1) pps.push(pp2); }
+    var verified = r() < 0.86, pending = !verified && r() < 0.6, x = r();
+    var themes = [], pool = THEMES[pp1].concat(pps[1] ? THEMES[pps[1]] : []), want = 2 + (r() < 0.5 ? 1 : 0);
+    while (themes.length < want) { var t = pick(pool); if (themes.indexOf(t) < 0) themes.push(t); }
+    var chans = ['Instagram'];
+    [['Facebook', .5], ['Youtube', .5], ['Tiktok', .6], ['X', .25]].forEach(function (c) { if (r() < c[1]) chans.push(c[0]); });
+    var c = { id: 'c' + hash(key) % 100000 + '-' + i, name: name, handle: '@demo.' + slug(name), verified: verified, pending: pending,
+      followers: Math.round(range[0] * Math.pow(range[1] / range[0], r()) / 100) * 100, er: Math.round(TARGET * Math.exp((r() - 0.5) * 1.6) * 100) / 100,
+      pps: pps, themes: pending ? [] : themes, channels: chans, competitor: !pending && r() < 0.2 ? { signal: pick(SIGNALS) } : null,
+      pr: pending || x > 0.95 ? { status: 'unchecked', src: [] } : x < 0.55 ? { status: 'none', src: [] } : { status: 'review', src: x < 0.75 ? ['News'] : x < 0.9 ? ['Comments'] : ['News', 'Comments'] },
+      brands: [pick(BRANDS)].concat(r() < 0.4 ? [pick(BRANDS)] : []).filter(function (b, k, a) { return a.indexOf(b) === k; }) };
+    list.push(c);
+  }
+  if (cond.pp === STORY.pp && cond.tier === STORY.tier) { list.length = Math.min(list.length, 28); list.unshift(KASIMIR); list.splice(2, 0, WREN); }
+  list.forEach(function (c, k) { c.reach = c.followers * 12; c.rank = k; CANDS[c.id] = c; });
+  return list;
+}
+// Everything on the candidate page that the list does not need.
+function detail(c) {
+  if (c.d) return c.d;
+  var r = rng(hash(c.id + 'd')), hue = hash(c.name) % 360;
+  var chans = c.channels.filter(function (x) { return x !== 'X'; }).map(function (ch, k) {
+    var fol = k === 0 ? c.followers : Math.round(c.followers * (0.2 + r() * 0.7) / 100) * 100, rate = c.er / 100 * (ch === 'Tiktok' ? 1.3 : ch === 'Facebook' ? 0.25 : 1);
+    var posts = [0, 1, 2, 3].map(function (j) { var likes = Math.round(fol * rate * (0.6 + r() * 0.8)); return { likes: likes, comments: Math.round(likes * (0.01 + r() * 0.03)), hue: (hue + k * 47 + j * 23) % 360 }; });
+    var sampled = k === 0 ? 12 : 5, al = Math.round(posts.reduce(function (s, p) { return s + p.likes; }, 0) / 4), ac = Math.round(posts.reduce(function (s, p) { return s + p.comments; }, 0) / 4);
+    var hasEr = ch === 'Instagram' || ch === 'Tiktok';
+    return { ch: ch, followers: fol, nposts: 80 + Math.floor(r() * 500), posts: posts, sampled: sampled, reach: ch === 'Facebook' ? null : fol * (k === 0 ? 12 : 4 + Math.floor(r() * 4)),
+      likes: al, comments: ac, total: (al + ac) * sampled, er: hasEr ? Math.round((ch === 'Instagram' ? c.er : c.er * (1.1 + r() * 0.4)) * 100) / 100 : null };
+  });
+  var places = ['Lisbon', 'Montreal', 'Cape Town', 'Osaka', 'Valparaiso', 'Tallinn'], place = places[hash(c.name) % places.length];
+  var news = c.pr.src.indexOf('News') >= 0 ? [0, 1].slice(0, 1 + (hash(c.id) % 2)).map(function (k) {
+    return { title: HEADLINES[(hash(c.id) + k) % HEADLINES.length].replace('{n}', c.name), outlet: OUTLETS[(hash(c.name) + k) % OUTLETS.length], date: ['Mar 4, 2026', 'Jun 19, 2026'][k] }; }) : [];
+  var total = chans.reduce(function (s, x) { return s + x.followers; }, 0), best = Math.max.apply(null, chans.map(function (x) { return x.er || 0; }));
+  return (c.d = { chans: chans, news: news, total: total, reach: chans.reduce(function (s, x) { return s + (x.reach || 0); }, 0), best: best,
+    sampled: chans.reduce(function (s, x) { return s + x.sampled; }, 0), sponsored: Math.floor(r() * 4),
+    comments: c.pr.src.indexOf('Comments') >= 0 ? 3 + hash(c.id) % 9 : 0,
+    bio: c.pending ? 'Profile analysis is still pending for this account, so no summary is available yet.' :
+      c.name + ' is a ' + place + '-based creator whose account centres on ' + c.themes.join(', ').toLowerCase() + '. They post a steady mix of finished work and how-it-was-made clips, and their audience responds most to practical, on-location content.' });
+}
+
+// ---------- State ----------
+function noFilters() { return { ch: {}, pp: {}, th: {}, fol: {}, er: {}, comp: {}, pr: {}, fav: false, ver: false, pend: false }; }
+var seq = 0, timer = null;
+var state = { screen: 'runs', runTab: 'All', runs: [], runId: null, cond: { region: '', sub: '', tier: '', pp: '' }, f: noFilters(), view: 'list', sort: 'rel', page: 1,
+  cand: null, from: 'results', favs: {}, favSeq: 0, allThemes: false, dd: null };
+function addRun(cond, status, created) {
+  var run = { id: 'r' + (++seq), cond: { sub: cond.sub, tier: cond.tier, pp: cond.pp }, status: status, pct: status === 'Completed' ? 100 : 0, created: created, list: buildCands(cond) };
+  state.runs.unshift(run); return run;
+}
+addRun({ sub: SEDM.sub, tier: 'Hero', pp: 'Music & Entertainment' }, 'Completed', 'about 5 days');
+addRun({ sub: SEDM.sub, tier: '', pp: 'Gaming' }, 'Completed', 'about 2 days');
+function curRun() { return state.runs.filter(function (r) { return r.id === state.runId; })[0]; }
+function walking() { return document.documentElement.classList.contains('fx-walking'); }
+function keys(o) { return Object.keys(o).filter(function (k) { return o[k]; }); }
+function pool() {
+  if (state.screen === 'favs' || (state.screen === 'cand' && state.from === 'favs')) return Object.keys(state.favs).sort(function (a, b) { return state.favs[b] - state.favs[a]; }).map(function (id) { return CANDS[id]; });
+  var run = curRun(); return run ? run.list : [];
+}
+function passes(c) {
+  var f = state.f, has = function (o) { return keys(o).length > 0; };
+  if (has(f.ch) && !keys(f.ch).every(function (x) { return c.channels.indexOf(x) >= 0; })) return false;
+  if (has(f.pp) && !c.pps.some(function (p) { return f.pp[p]; })) return false;
+  if (has(f.th) && !c.themes.some(function (t) { return f.th[t]; })) return false;
+  if (has(f.fol) && !f.fol[band(c.followers)]) return false;
+  if (has(f.er) && !f.er[c.er >= TARGET ? 'above' : 'below']) return false;
+  if (has(f.comp) && !f.comp[c.competitor ? 'yes' : 'no']) return false;
+  if (has(f.pr) && !f.pr[c.pr.status]) return false;
+  if (f.fav && state.screen !== 'favs' && !state.favs[c.id]) return false;
+  if (f.ver && !c.verified) return false;
+  if (f.pend && c.pending) return false;
+  return true;
+}
+function shown() {
+  var list = pool().filter(passes);
+  if (state.sort === 'reach') list.sort(function (a, b) { return b.reach - a.reach; });
+  else if (state.sort === 'er') list.sort(function (a, b) { return b.er - a.er; });
+  return list;
+}
+function perPage() { return state.view === 'list' ? 10 : 6; }
+function go(screen) { state.screen = screen; state.dd = null; closePop(); render(); window.scrollTo(0, 0); }
+function openRun(run) { state.runId = run.id; state.f = noFilters(); state.page = 1; state.sort = 'rel'; state.allThemes = false; go(run.status === 'Completed' ? 'results' : 'progress'); }
+function startRun(cond) {
+  var run = addRun(cond, 'Running', null);
+  state.runId = run.id; go('progress');
+  clearInterval(timer);
+  timer = setInterval(function () {
+    run.pct = Math.min(100, run.pct + 4);
+    if (run.pct >= 100) {
+      clearInterval(timer); run.status = 'Completed';
+      // During the walkthrough the finished run waits here until the reader moves on.
+      if (state.screen === 'progress' && state.runId === run.id && !walking()) { openRun(run); return; }
+    }
+    if ((state.screen === 'progress' && state.runId === run.id) || state.screen === 'runs') render();
+  }, 120);
+  return run;
+}
+function toggleFav(id) { if (state.favs[id]) delete state.favs[id]; else state.favs[id] = ++state.favSeq; }
+
+// ---------- Rendering ----------
+var $head = document.getElementById('head'), $tabs = document.getElementById('tabs'), $view = document.getElementById('view');
+function ini(c, cls) { var h = hash(c.name) % 360, p = c.name.split(' '); return '<span class="av ini ' + (cls || '') + '" style="background:hsl(' + h + ' 55% 86%);color:hsl(' + h + ' 45% 30%)" aria-hidden="true">' + esc(p[0][0] + p[p.length - 1][0]) + '</span>'; }
+function chs(c) { return '<span class="chs">' + c.channels.map(function (x) { return '<span class="ch ch--' + x + '" title="' + x + '">' + GLYPH[x] + '</span>'; }).join('') + '</span>'; }
+function erHtml(er) { var x = er / TARGET; return '<small class="' + (x >= 1 ? 'up' : 'down') + '">' + (x >= 1 ? '▲' : '▼') + ' x' + x.toFixed(2) + '</small>'; }
+function star(c) { var on = !!state.favs[c.id]; return '<button type="button" class="star' + (on ? ' is-on' : '') + '" data-act="fav" data-id="' + c.id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + esc(c.name) + (on ? ' from' : ' to') + ' favorites"><svg width="20" height="20" viewBox="0 0 20 20" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M10 2.2l2.4 5 5.4.7-3.900 3.800.9 5.400L10 14.500l-4.800 2.600.9-5.400L2.200 7.900l5.400-.7z"/></svg></button>'; }
+function comp(c) { return c.competitor ? '<button type="button" class="tag tag--warn badge-btn" data-act="comp" data-id="' + c.id + '">✦ Apple detected</button>' : '<span class="muted">—</span>'; }
+function prTag(c) {
+  var cls = c.pr.status === 'review' ? 'tag--warn' : c.pr.status === 'unchecked' ? 'tag--line' : '';
+  return '<button type="button" class="tag ' + cls + ' badge-btn" data-act="open" data-id="' + c.id + '" aria-label="Open PR Risk evidence for ' + esc(c.name) + '">' + PR_LABEL[c.pr.status] + (c.pr.src.length ? ' · ' + c.pr.src.join('·') : '') + '</button>';
+}
+function tags(list, cls) { return list.length ? '<span class="tags">' + list.map(function (t) { return '<span class="tag ' + cls + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '<span class="muted small">Pending analysis</span>'; }
+function verified(c, cls) { return c.verified ? '<span class="tag tag--blue ' + (cls || '') + '">Verified</span>' : ''; }
+
+function renderHead() {
+  var run = curRun(), inRun = run && (state.screen === 'progress' || state.screen === 'results' || (state.screen === 'cand' && state.from === 'results'));
+  $head.innerHTML = '<div><h1>Influencer Recruiter' + (inRun ? '<small>' + esc(label(run.cond)) + '</small>' : '') + '</h1><p>' + SUBTITLE[state.screen] + '</p></div>' +
+    '<div class="page-head__actions"><button type="button" class="fx-walk-start">Guided walkthrough</button></div>';
+  var on = state.screen === 'new' ? 'new' : state.screen === 'favs' || (state.screen === 'cand' && state.from === 'favs') ? 'favs' : 'runs';
+  $tabs.innerHTML = [['runs', 'Discovery runs'], ['favs', 'Favorites'], ['new', 'New search']].map(function (t) {
+    return '<button type="button" data-act="tab" data-v="' + t[0] + '"' + (on === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('');
+}
+function renderRuns() {
+  var rows = state.runs.filter(function (r) { return state.runTab === 'All' || r.status === state.runTab; });
+  return '<div class="stat-tabs">' + ['All', 'Running', 'Completed', 'Stopped'].map(function (t) { return '<button type="button" data-act="runtab" data-v="' + t + '"' + (state.runTab === t ? ' class="is-on"' : '') + '>' + t + '</button>'; }).join('') + '</div>' +
+    '<div class="runs-head"><h2 class="section-title">Discovery runs</h2><span class="muted small">' + rows.length + ' run' + (rows.length === 1 ? '' : 's') + '</span><button type="button" class="btn" data-act="tab" data-v="new">New search</button></div>' +
+    '<div class="card tbl-wrap runs"><table class="tbl"><thead><tr><th>CONDITION</th><th class="num">CANDIDATES</th><th>STATUS</th><th class="num">CREATED</th></tr></thead><tbody>' +
+    (rows.length ? rows.map(function (r) {
+      var c = r.cond, done = r.status === 'Completed';
+      return '<tr class="is-click" data-act="run" data-id="' + r.id + '" tabindex="0"><td><span class="tags">' + (c.pp ? '<span class="tag tag--blue">' + esc(c.pp) + '</span>' : '') + (c.sub ? '<span class="tag">' + esc(c.sub) + '</span>' : '') + (c.tier ? '<span class="tag">' + esc(c.tier) + '</span>' : '') + '</span></td>' +
+        '<td class="num">' + (done ? r.list.length : '—') + '</td><td><span class="tag ' + (done ? 'tag--ok' : 'tag--blue') + '">' + r.status + (done ? '' : ' ' + r.pct + '%') + '</span></td><td class="num muted">' + (r.created || 'less than a minute') + ' ago</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">No runs with this status.</td></tr>') + '</tbody></table></div>';
+}
+function opts(list, cur, first) { return '<option value="">' + first + '</option>' + list.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join(''); }
+function renderNew() {
+  var c = state.cond, ok = c.sub || c.tier || c.pp;
+  return '<div class="subtab-row"><span class="subtab">Conditions</span></div><div class="ns-form">' +
+    '<label for="ns-region">Subsidiary</label><select class="field" id="ns-region" data-c="region" aria-label="Region">' + opts([SEDM.region], c.region, 'All regions') + '</select>' +
+    '<select class="field" data-c="sub" aria-label="Subsidiary">' + opts([SEDM.sub], c.sub, 'All subsidiaries') + '</select>' +
+    '<label for="ns-tier">Tier</label><select class="field" id="ns-tier" data-c="tier">' + opts(Object.keys(TIERS), c.tier, 'All tiers') + '</select><span></span>' +
+    '<label for="ns-pp">Passion point</label><select class="field" id="ns-pp" data-c="pp">' + opts(PPS, c.pp, 'All passion points') + '</select><span></span>' +
+    '<p class="help">Region only narrows the subsidiary list. Pick a subsidiary, tier or passion point to search.</p>' +
+    '<button type="button" class="btn" data-act="find"' + (ok ? '' : ' disabled') + '>Find candidates</button></div>';
+}
+function renderProgress() {
+  var run = curRun(), names = ['Collecting adjacent accounts', 'Removing contracted Influencers', 'Quality screening', 'Profile analysis'], done = run.pct >= 100, now = Math.min(3, Math.floor(run.pct / 25));
+  return '<div class="subtab-row"><span class="subtab">Candidates</span></div><div class="progress"><span class="cap">' + (done ? 'Run complete' : 'Run in progress') + '</span><h2>' + esc(label(run.cond)) + '</h2><div class="stages">' +
+    names.map(function (n, i) { var d = done || i < now; return '<div class="stage ' + (d ? 'is-done' : i === now ? 'is-now' : '') + '"><i>' + (d ? '✓' : i === now ? '…' : '') + '</i>' + n + '</div>'; }).join('') +
+    '<div class="bar" role="progressbar" aria-valuenow="' + run.pct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + run.pct + '%"></div></div><p class="small muted">' + (done ? 'Complete' : names[now]) + ' · ' + run.pct + '%</p></div>' +
+    '<div class="info">Runs usually take 5–20 minutes, and longer while other runs are in progress. Closing this page does not stop the run; it continues under Discovery runs and is listed there while in progress. In this tutorial it takes a few seconds.<br>' +
+    (done ? '<button type="button" class="btn btn--sm" data-act="view-results">View candidates</button>' : '<button type="button" class="btn btn--line btn--sm" data-act="tab" data-v="runs">Back to Discovery runs</button>') + '</div></div>';
+}
+function dd(id, name, items) {
+  var n = keys(state.f[id]).length;
+  return '<details class="dd' + (n ? ' has' : '') + '" data-dd="' + id + '"' + (state.dd === id ? ' open' : '') + '><summary>' + (n ? name.replace(/^Any |: all$/g, '').replace(/^f/, 'F') + ' (' + n + ')' : name) + '</summary><div>' +
+    items.map(function (it) { return '<label><input type="checkbox" data-g="' + id + '" data-v="' + esc(it[0]) + '"' + (state.f[id][it[0]] ? ' checked' : '') + '>' + esc(it[1]) + '</label>'; }).join('') + '</div></details>';
+}
+function chipRow(name, id, list) {
+  return '<div class="frow"><small>' + name + '</small><div>' + list.map(function (v) { return '<button type="button" class="chip" data-act="chip" data-g="' + id + '" data-v="' + esc(v) + '" aria-pressed="' + !!state.f[id][v] + '">' + esc(v) + '</button>'; }).join('') + '</div></div>';
+}
+function renderResults() {
+  var fav = state.screen === 'favs', all = pool(), list = shown();
+  if (fav && !all.length) return '<div class="subtab-row"><span class="subtab">Candidates</span></div><div class="empty"><p>No starred candidates yet.</p><p style="margin-top:12px"><button type="button" class="btn btn--line btn--sm" data-act="tab" data-v="runs">Go to runs</button></p></div>';
+  var med = median(all.map(function (c) { return c.er; })), below = all.filter(function (c) { return c.er < TARGET; }).length, ver = all.filter(function (c) { return c.verified; }).length;
+  var count = {}; all.forEach(function (c) { c.themes.forEach(function (t) { count[t] = (count[t] || 0) + 1; }); });
+  var themes = Object.keys(count).sort(function (a, b) { return count[b] - count[a] || (a < b ? -1 : 1); }), cut = state.allThemes ? themes : themes.slice(0, 14);
+  var pages = Math.max(1, Math.ceil(list.length / perPage())); state.page = Math.min(state.page, pages);
+  var page = list.slice((state.page - 1) * perPage(), state.page * perPage());
+  var html = '<div class="subtab-row"><span class="subtab">Candidates</span></div>' +
+    '<div class="plain-stats"><div><small>Influencers</small><b>' + all.length + '</b><span>' + (fav ? 'Favorites' : 'in this run') + '</span></div><div><small>Verified</small><b>' + ver + '</b><span>of ' + all.length + ' Influencers</span></div>' +
+    '<div><small>Median E/R</small><b>' + med.toFixed(2) + '%</b><span>' + erHtml(med).replace(/small/g, 'span') + ' of ' + T2 + ' target</span></div><div><small>Below target</small><b>' + below + '</b><span>retained for review</span></div></div>' +
+    '<div class="filters">' + chipRow('ACTIVE ON', 'ch', CHANNELS) + chipRow('PASSION POINT', 'pp', PPS) +
+    '<div class="frow"><small>THEME</small><div>' + cut.map(function (v) { return '<button type="button" class="chip" data-act="chip" data-g="th" data-v="' + esc(v) + '" aria-pressed="' + !!state.f.th[v] + '">' + esc(v) + '</button>'; }).join('') +
+    (themes.length > 14 ? '<button type="button" class="link" data-act="themes">' + (state.allThemes ? 'Show fewer' : 'Show all ' + themes.length) + '</button>' : '') + '</div></div>' +
+    '<div class="fbar">' + dd('fol', 'Any followers', BANDS.map(function (b) { return [b, b]; })) + dd('er', 'Any E/R', [['above', 'Above ' + T2], ['below', 'Below ' + T2]]) +
+    dd('comp', 'Competitor product: all', [['yes', 'Detected'], ['no', 'None detected']]) + dd('pr', 'Any PR Risk', [['none', PR_LABEL.none], ['unchecked', PR_LABEL.unchecked], ['review', PR_LABEL.review]]) +
+    '<div class="toggles">' + (fav ? '' : '<label class="sw"><input type="checkbox" data-t="fav"' + (state.f.fav ? ' checked' : '') + '>Favorited only</label>') +
+    '<label class="sw"><input type="checkbox" data-t="ver"' + (state.f.ver ? ' checked' : '') + '>Verified only</label><label class="sw"><input type="checkbox" data-t="pend"' + (state.f.pend ? ' checked' : '') + '>Hide pending analysis</label></div></div></div>' +
+    '<div class="listbar"><span class="muted small" id="shown">' + page.length + ' of ' + list.length + ' shown</span>' +
+    '<details class="legend" data-dd="legend"' + (state.dd === 'legend' ? ' open' : '') + '><summary aria-label="What the columns mean">?</summary><div><p>Figures read Instagram only and are estimates.</p><dl>' + LEGEND.map(function (l) { return '<dt>' + l[0] + '</dt><dd>' + l[1] + '</dd>'; }).join('') + '</dl></div></details>' +
+    '<span class="viewsw"><button type="button" data-act="view" data-v="cards" aria-label="Card view"' + (state.view === 'cards' ? ' class="is-on"' : '') + '><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>' +
+    '<button type="button" data-act="view" data-v="list" aria-label="List view"' + (state.view === 'list' ? ' class="is-on"' : '') + '><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"><path d="M2.500 4h.01M2.500 8h.01M2.500 12h.01M6 4h8M6 8h8M6 12h8"/></svg></button></span>' +
+    '<select class="field" data-sort aria-label="Sort">' + [['rel', fav ? 'Recently starred' : 'Relevance'], ['reach', 'Po.Reach'], ['er', 'E/R']].map(function (s) { return '<option value="' + s[0] + '"' + (state.sort === s[0] ? ' selected' : '') + '>Sort: ' + s[1] + '</option>'; }).join('') + '</select>' +
+    '<button type="button" class="btn"' + OFF + '>Export result</button></div>';
+  if (!list.length) html += '<div class="card empty res">No candidates match these filters. <button type="button" class="link" data-act="clear">Clear filters</button></div>';
+  else if (state.view === 'list') html += '<div class="card tbl-wrap res"><table class="tbl"><thead><tr><th></th>' + LEGEND.map(function (l, i) { return '<th title="' + esc(l[1]) + '"' + (i > 0 && i < 4 ? ' class="num"' : '') + '>' + l[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    page.map(function (c) {
+      return '<tr class="is-click" data-act="open" data-id="' + c.id + '"><td>' + star(c) + '</td><td><span class="who">' + ini(c) + '<span><b>' + esc(c.name) + '</b> ' + verified(c) + '<small>' + esc(c.handle) + '</small></span></span></td>' +
+        '<td class="num"><b>' + fmt(c.followers) + '</b></td><td class="num"><b>' + fmt(c.reach) + '</b></td><td class="num"><b>' + c.er.toFixed(2) + '%</b>' + erHtml(c.er) + '</td>' +
+        '<td>' + tags(c.pps, 'tag--pp') + '</td><td>' + tags(c.themes.slice(0, 2), 'tag--theme') + '</td><td>' + chs(c) + '</td><td>' + comp(c) + '</td><td>' + prTag(c) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  else html += '<div class="cards res">' + page.map(function (c) {
+    return '<div class="card ccard" data-act="open" data-id="' + c.id + '">' + star(c) + verified(c, 'v') + '<div class="ccard__top">' + ini(c) + '<div><b>' + esc(c.name) + '</b><div class="row small muted" style="gap:6px">' + esc(c.handle) + chs(c) + '</div>' +
+      '<div class="ccard__nums"><div><small>Followers</small><b>' + fmt(c.followers) + '</b></div><div><small>Po.Reach</small><b>' + fmt(c.reach) + '</b></div><div><small>E/R</small><b>' + c.er.toFixed(2) + '%</b>' + erHtml(c.er) + '</div></div></div></div>' +
+      '<div class="ccard__row"><small>PASSION POINT</small>' + tags(c.pps, 'tag--pp') + '</div><div class="ccard__row"><small>THEME</small><span class="tags">' + tags(c.themes, 'tag--theme') + (c.competitor ? comp(c) : '') + '</span></div><div class="ccard__row"><small>PR RISK</small>' + prTag(c) + '</div></div>';
+  }).join('') + '</div>';
+  if (pages > 1) { html += '<div class="pager"><button type="button" data-act="page" data-v="' + (state.page - 1) + '" aria-label="Previous page"' + (state.page === 1 ? ' disabled' : '') + '>‹</button>';
+    for (var i = 1; i <= pages; i++) html += '<button type="button" data-act="page" data-v="' + i + '"' + (i === state.page ? ' class="is-on" aria-current="page"' : '') + '>' + i + '</button>';
+    html += '<button type="button" data-act="page" data-v="' + (state.page + 1) + '" aria-label="Next page"' + (state.page === pages ? ' disabled' : '') + '>›</button></div>'; }
+  return html;
+}
+function renderCand() {
+  var c = CANDS[state.cand], d = detail(c), on = !!state.favs[c.id], dash = '<span class="muted">—</span>';
+  var prHead = c.pr.status === 'review' ? 'Evidence to review' : PR_LABEL[c.pr.status];
+  var prText = c.pr.status === 'review' ? 'Evidence worth reviewing was collected from news or comments. This is not a risk verdict and is not grounds for exclusion on its own. Review the evidence below.' :
+    c.pr.status === 'none' ? 'Nothing worth reviewing turned up in the news and comments we collected. This is what the collected range showed, not a clearance.' : 'News and comments could not be collected for this account, so there is nothing to review yet.';
+  return '<div class="subtab-row"><span class="subtab">Candidates</span></div>' +
+    '<div class="cand-top"><button type="button" class="link" data-act="back">← Back to ' + (state.from === 'favs' ? 'favorites' : 'results') + '</button><div class="row"><button type="button" class="btn btn--line btn--sm' + (on ? ' is-on' : '') + '" data-act="fav-cand" aria-pressed="' + on + '">' + (on ? '★ Favorited' : '☆ Favorite') + '</button><button type="button" class="btn btn--line btn--sm"' + OFF + '>Open on Instagram</button></div></div>' +
+    '<div class="cand-head">' + ini(c) + '<div><h2>' + esc(c.name) + ' ' + verified(c) + '<span class="tag">creator</span></h2><p class="muted small" style="margin:4px 0 8px">' + esc(c.handle) + '</p><p style="font-size:14px">' + esc(d.bio) + '</p></div>' +
+    '<div><span class="cap">Passion point</span>' + tags(c.pps, 'tag--pp') + '<span class="cap" style="margin-top:14px">Content themes</span>' + tags(c.themes, 'tag--theme') + '</div></div>' +
+    '<div class="cand-grid"><div class="cand-main"><div class="card cand-channels"><span class="cap">Channels</span>' + d.chans.map(function (x) {
+      return '<div class="chan"><span class="ch ch--' + x.ch + '">' + GLYPH[x.ch] + '</span><b>' + x.ch + '</b><span class="muted">' + esc(c.handle) + '</span><span><b>' + full(x.followers) + '</b> followers · <b>' + x.nposts + '</b> posts</span></div><div class="tiles">' +
+        x.posts.map(function (p) { return '<button type="button" class="tile"' + OFF + '><i style="background:linear-gradient(135deg,hsl(' + p.hue + ' 55% 72%),hsl(' + (p.hue + 40) % 360 + ' 50% 52%))">' + GLYPH[x.ch] + '</i>Likes ' + full(p.likes) + ' · Comments ' + full(p.comments) + '</button>'; }).join('') + '</div>';
+    }).join('') + '</div>' +
+    '<div class="card cand-perf"><span class="cap">Performance by channel</span><div class="tbl-wrap"><table class="perf"><thead><tr><th></th>' + d.chans.map(function (x) { return '<th>' + x.ch + '<small>' + x.sampled + ' posts sampled</small></th>'; }).join('') + '</tr></thead><tbody>' +
+    [['POTENTIAL REACH', function (x) { return x.reach ? fmt(x.reach) : null; }], ['AVG. LIKES', function (x) { return full(x.likes); }], ['AVG. COMMENTS', function (x) { return full(x.comments); }], ['TOTAL ENGAGEMENT', function (x) { return full(x.total); }],
+     ['E/R (target ' + T2 + ')', function (x) { return x.er ? x.er.toFixed(2) + '%</b> ' + erHtml(x.er) + '<b>' : null; }]].map(function (row) {
+      return '<tr><td>' + row[0] + '</td>' + d.chans.map(function (x) { var v = row[1](x); return '<td>' + (v ? '<b>' + v + '</b>' : dash) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></div>' +
+    '<div class="cand-side"><div class="card"><span class="cap">Summary</span><div class="kv"><span>Total followers</span><b>' + full(d.total) + '</b></div><div class="kv"><span>Po.Reach</span><b>' + fmt(d.reach) + '</b></div><div class="kv"><span>Best E/R</span><b>' + d.best.toFixed(2) + '%</b></div>' +
+    '<div class="kv"><span>vs. Target</span><b>' + erHtml(d.best).replace(/small/g, 'span') + '</b></div><div class="kv"><span>Sponsored share</span><b>' + d.sponsored + ' of ' + d.sampled + ' posts</b></div></div>' +
+    '<div class="card"><span class="cap">Brand partnerships</span>' + tags(c.brands, '') + '</div>' +
+    '<div class="card cand-fit"><span class="cap">Brand fit</span><span class="cap">Competitor products</span>' + (c.competitor ?
+      '<p class="verdict is-warn">Apple products detected</p><p class="small muted">1 signal in recent posts: ' + esc(c.competitor.signal) + '. Image inference, not a confirmed fact.</p>' :
+      '<p class="verdict">No competitor products detected</p><p class="small muted">Nothing in the recent posts we checked showed a competitor device. This is image inference, not a confirmed fact, and an absence of evidence is not proof of absence.</p>') + '</div>' +
+    '<div class="card cand-pr"><span class="cap">PR risk</span><span class="cap">News and comment signals</span><p class="verdict' + (c.pr.status === 'review' ? ' is-warn' : '') + '">' + prHead + '</p><p class="small muted">' + prText + '</p>' +
+    (c.pr.status === 'unchecked' ? '' : '<p class="small muted" style="margin-top:10px">Collected Aug 31, 2026</p><div class="ev"><span class="cap">News evidence</span>' +
+      (d.news.length ? d.news.map(function (n) { return '<p><b>' + esc(n.title) + '</b></p><p class="muted">' + n.outlet + ' · ' + n.date + ' · <button type="button" class="link" style="font-size:13px"' + OFF + '>Open article</button></p>'; }).join('') : '<p class="muted">No news evidence</p>') +
+      '</div><div class="ev"><span class="cap">Comment evidence</span><p class="muted">' + d.chans.map(function (x) { return x.ch + ' comments ' + (x.ch === 'Instagram' ? 190 : 80); }).join(' · ') + '</p><p class="muted">' +
+      (d.comments ? d.comments + ' comments flagged for review (tone, not verified claims)' : 'No negative-comment evidence') + '</p></div>') + '</div></div></div>';
+}
+function render() {
+  renderHead();
+  $view.innerHTML = state.screen === 'runs' ? renderRuns() : state.screen === 'new' ? renderNew() : state.screen === 'progress' ? renderProgress() : state.screen === 'cand' ? renderCand() : renderResults();
+}
+
+// ---------- Events ----------
+var pop = null;
+function closePop() { if (pop) { pop.remove(); pop = null; } }
+function showPop(btn, c) {
+  closePop();
+  pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'dialog');
+  pop.innerHTML = '<span class="cap" style="margin:0">Why this was flagged</span><b>Apple products detected</b><p class="muted">1 signal in recent posts</p><p style="margin:6px 0">' + esc(c.competitor.signal) + '</p><p class="muted small">Image inference, not a confirmed fact.</p>';
+  document.body.appendChild(pop);
+  var r = btn.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 296)) + 'px'; pop.style.top = Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 8) + 'px';
+}
+function openCand(id) { state.from = state.screen === 'favs' ? 'favs' : state.screen === 'cand' ? state.from : 'results'; state.cand = id; go('cand'); }
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]');
+  if (pop && !e.target.closest('.pop') && !(el && el.dataset.act === 'comp')) closePop();
+  if (state.dd && !e.target.closest('details')) { state.dd = null; if (!el) { render(); return; } }
+  if (!el) return;
+  var a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
+  if (a === 'tab') go(v);
+  else if (a === 'runtab') { state.runTab = v; render(); }
+  else if (a === 'run') openRun(state.runs.filter(function (r) { return r.id === id; })[0]);
+  else if (a === 'find') startRun(state.cond);
+  else if (a === 'view-results') openRun(curRun());
+  else if (a === 'chip') { state.f[el.dataset.g][v] = !state.f[el.dataset.g][v]; state.page = 1; render(); }
+  else if (a === 'themes') { state.allThemes = !state.allThemes; render(); }
+  else if (a === 'clear') { state.f = noFilters(); state.page = 1; render(); }
+  else if (a === 'view') { state.view = v; state.page = 1; render(); }
+  else if (a === 'page') { state.page = +v; render(); }
+  else if (a === 'fav') { toggleFav(id); render(); }
+  else if (a === 'comp') showPop(el, CANDS[id]);
+  else if (a === 'open') openCand(id);
+  else if (a === 'back') go(state.from);
+  else if (a === 'fav-cand') { toggleFav(state.cand); render(); }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-act]')) e.target.click(); });
+document.addEventListener('toggle', function (e) { var k = e.target.dataset && e.target.dataset.dd; if (k) { if (e.target.open) { if (state.dd !== k) { state.dd = k; render(); } } else if (state.dd === k) state.dd = null; } }, true);
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.dataset.g) { state.f[t.dataset.g][t.dataset.v] = t.checked; state.page = 1; render(); }
+  else if (t.dataset.t) { state.f[t.dataset.t] = t.checked; state.page = 1; render(); }
+  else if (t.hasAttribute('data-sort')) { state.sort = t.value; state.page = 1; render(); }
+  else if (t.dataset.c) { state.cond[t.dataset.c] = t.value; render(); }
+});
+addEventListener('scroll', closePop, true);
+render();
+
+// ---------- Guided walkthrough ----------
+var naledi = SEDM.people.filter(function (p) { return p.name === 'Naledi Mokoena'; })[0], mira = SEDM.people.filter(function (p) { return p.name === 'Mira Solenne'; })[0];
+var story = buildCands(STORY), sMed = median(story.map(function (c) { return c.er; })), sBelow = story.filter(function (c) { return c.er < TARGET; }).length, sVer = story.filter(function (c) { return c.verified; }).length;
+var shortlist = story.filter(function (c) { return c.er >= TARGET && !c.competitor && c.verified; }).length;
+function storyRun(done) {
+  var run = state.runs.filter(function (r) { return label(r.cond) === label(STORY); })[0];
+  if (!run) { run = startRun(STORY); if (!done) return run; }
+  if (done && run.status !== 'Completed') { clearInterval(timer); run.pct = 100; run.status = 'Completed'; }
+  state.runId = run.id; return run;
+}
+function results(filters, focus) {
+  storyRun(true); state.f = noFilters(); state.view = 'list'; state.sort = 'rel'; state.allThemes = false;
+  if (filters) { state.f.er.above = true; state.f.comp.no = true; state.f.ver = true; }
+  state.screen = 'results'; state.page = focus ? Math.floor(shown().indexOf(focus) / 10) + 1 : 1; go('results');
+}
+function candPage(star) { storyRun(true); if (star && !state.favs[WREN.id]) toggleFav(WREN.id); state.from = 'results'; state.cand = WREN.id; go('cand'); }
+var wd = detail(WREN), wTik = wd.chans.filter(function (x) { return x.ch === 'Tiktok'; })[0];
+FxTutorial({
+  intro: 'This walkthrough picks up where the Performance Analyst tutorial ended: ' + SEDM.sub + '’s Photography & Film reach sits with one low-E/R account, while ' + naledi.name + ' shows the audience does engage, so you will look for external Influencers similar to ' + naledi.name + '.',
+  steps: [
+    { target: '.runs', title: 'Start from Discovery runs', enter: function () { state.runTab = 'All'; go('runs'); }, body: [
+      'Influencer Recruiter finds Influencers you do not work with yet. Each search is called a discovery run, and every run you have started is listed here with its conditions, how many candidates it found and its status.',
+      'In Performance Analyst you saw that ' + mira.name + ' carries most of ' + SEDM.sub + '’s Photography & Film reach at ' + mira.er.toFixed(2) + '% E/R. One way to resolve that is to find Influencers similar to ' + naledi.name + '. That needs a new run.'] },
+    { target: '.ns-form', advanceOn: '[data-act="find"]', title: 'Set the conditions', enter: function () { state.cond = { region: STORY.region, sub: STORY.sub, tier: STORY.tier, pp: STORY.pp }; go('new'); }, body: [
+      'A run is defined by three conditions: subsidiary, tier and passion point. The walkthrough has filled in ' + label(STORY) + ' for you.',
+      'The conditions do not describe the candidates directly. They pick the starting point: your contracted Influencers who match and perform well, such as ' + naledi.name + ' (' + naledi.tier + ', ' + naledi.er.toFixed(2) + '% E/R). The run then looks for external accounts close to them.',
+      'Click "Find candidates", or press Next.'] },
+    { target: '.stages', advanceOn: '[data-act="view-results"]', title: 'What a run does', enter: function () { var run = storyRun(false); state.runId = run.id; go('progress'); }, body: [
+      'A run works through four stages. It collects accounts adjacent to your contracted Influencers, removes anyone you already contract, screens out low-quality accounts, then analyses each remaining profile.',
+      'On the real page this takes 5–20 minutes. You can leave: the run keeps going and stays listed under Discovery runs. Here it finishes in a few seconds.'] },
+    { target: '.plain-stats', title: 'Read the summary first', enter: function () { results(false); }, body: [
+      'The run found ' + story.length + ' candidates, ' + sVer + ' of them verified accounts. Their median E/R is ' + sMed.toFixed(2) + '%, against ' + SEDM.sub + '’s ' + T2 + ' target.',
+      sBelow + ' candidates are below target. They are "retained for review", not removed: E/R is an estimate, and a candidate can still be worth a look for other reasons. Deciding is left to you.'] },
+    { target: '.filters', title: 'Narrow the list', enter: function () { results(true); }, body: [
+      'The walkthrough has switched on three filters. "Any E/R" is set to above ' + T2 + ', so only candidates who beat your target remain. "Competitor product" is set to none detected. "Verified only" keeps accounts the platform has verified.',
+      'That leaves ' + shortlist + ' of ' + story.length + '. The chips above filter by channel, passion point and theme in the same way, and every filter can be combined.'] },
+    { target: 'tr[data-id="' + WREN.id + '"]', title: 'How to read a row', enter: function () { results(true, WREN); }, body: [
+      'Take ' + WREN.name + ': ' + fmt(WREN.followers) + ' followers, ' + fmt(WREN.reach) + ' Po.Reach and ' + WREN.er.toFixed(2) + '% E/R, which is x' + (WREN.er / TARGET).toFixed(2) + ' of your target.',
+      'Read these with care. Followers, Po.Reach and E/R come from Instagram only and are estimates. Passion Point is projected from the themes, because nobody has registered one for a candidate yet. Theme is what the scraper read from a sample of recent posts.',
+      'The "?" above the table explains every column.'] },
+    { target: 'tr[data-id="' + KASIMIR.id + '"]', title: 'Badges are evidence, not verdicts', enter: function () { results(false, KASIMIR); }, body: [
+      'With the filters cleared, look at ' + KASIMIR.name + '. Their E/R is ' + KASIMIR.er.toFixed(2) + '%, the kind of figure that tempts you to stop reading.',
+      'But the row carries two badges. "Apple detected" means a competitor device appeared in a post image, by image inference. "Evidence to review" means news or comments turned up something worth reading.',
+      'Neither is a decision. They tell you what to check before you take a candidate further.'] },
+    { target: '.cand-perf', title: 'Open a candidate', enter: function () { candPage(false); }, body: [
+      'Clicking a row opens the candidate page. This is ' + WREN.name + '. Above, Channels shows recent posts on each account that could be confirmed.',
+      'Performance by channel compares them side by side. Instagram is at ' + WREN.er.toFixed(2) + '% E/R' + (wTik ? ' and TikTok at ' + wTik.er.toFixed(2) + '%' : '') + ', both above the ' + T2 + ' target. Each column says how many posts were sampled, so you know how much the figure rests on.'] },
+    { target: '.cand-side', title: 'Check fit and risk', enter: function () { candPage(false); }, body: [
+      'The right-hand column is the due diligence. Summary adds the channels up: ' + full(wd.total) + ' followers in total. Brand partnerships lists who they already work with.',
+      'Brand fit shows no competitor products in the posts checked, and PR risk shows no signal in the collected range. Both are worded carefully on purpose: no evidence found is not the same as proof there is none.'] },
+    { target: '[data-act="fav-cand"]', title: 'Keep the ones worth pursuing', enter: function () { candPage(true); }, body: [
+      'The walkthrough has starred ' + WREN.name + ' with the Favorite button. A star is only a bookmark for you; it does not contact or contract anyone.',
+      'Star candidates as you review a run, from the list or from this page.'] },
+    { target: '.res', title: 'Your shortlist lives in Favorites', enter: function () { if (!state.favs[WREN.id]) toggleFav(WREN.id); state.f = noFilters(); state.view = 'list'; state.sort = 'rel'; go('favs'); }, body: [
+      'Favorites gathers every candidate you starred, across all runs, with the same filters and columns. This is the list to take into your recruiting discussion.',
+      'Remember what it is: external Influencers who are not yet contracted and not yet in MX MAP.'] },
+    { title: 'That is the routine', body: [
+      'Set the conditions, let the run finish, read the summary, filter, read the rows with their caveats, open the candidates that hold up, check fit and risk, and star the ones worth pursuing.',
+      'Recruiter covers one resolution from the analysis: finding Influencers similar to ' + naledi.name + '. The other one, keeping an Influencer and fixing their content, is what Brief Curator is for.',
+      'Every candidate here was imaginary, but your own subsidiary’s runs read the same way.'] }
+  ],
+  onStop: function () { closePop(); state.dd = null; var run = curRun(); if (state.screen === 'progress' && run && run.status === 'Completed') openRun(run); else render(); }
+});
+
+// Self-check: the filters partition the list and combine by AND.
+(function () {
+  var save = state.f, scr = state.screen, n = function (set) { state.f = noFilters(); set(state.f); return story.filter(passes).length; };
+  state.screen = 'results';
+  console.assert(n(function (f) { f.er.above = true; }) + n(function (f) { f.er.below = true; }) === story.length, 'E/R filter does not partition');
+  console.assert(n(function (f) { f.comp.yes = true; }) + n(function (f) { f.comp.no = true; }) === story.length, 'competitor filter does not partition');
+  console.assert(n(function (f) { f.er.above = true; f.comp.no = true; f.ver = true; }) === shortlist, 'filters do not combine');
+  state.f = save; state.screen = scr;
+})();
+})();
+</script>
+</body>
+</html>
