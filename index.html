@@ -49,6 +49,8 @@
     try { return place(new URL(flow.contentWindow.location.href)); } catch (e) { return null; }
   }
 
+  // A bare "/" (no #view) is a first visit: the tutorial notice offers the product picker.
+  if (!location.hash) try { sessionStorage.setItem('fx-choose', '1'); } catch (e) {}
   var shown = parse(location.hash) || { page: 'pa', view: '', search: '' };
   history.replaceState(null, '', key(shown));
   flow.src = src(shown);

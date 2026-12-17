@@ -15,12 +15,12 @@
 function FxTutorial(opt) {
   var STEPS = opt.steps;
   var d = document.createElement('dialog');
-  d.className = 'fx-notice'; d.id = 'fx-notice'; d.autofocus = true;
+  d.className = 'fx-notice'; d.id = 'fx-notice';
   d.innerHTML =
     '<section><h2>This is a tutorial</h2>' +
     '<p>For this walkthrough, every Influencer and every post on this page has been replaced with imaginary placeholders.</p>' +
     '<p>The names, photos, posts and figures are illustrative examples only. They do not represent real people or real performance.</p>' +
-    '<p class="fx-pick-q">Which product would you like to explore?</p><button type="button" class="fx-pick" data-href="PA-tutorial-v1.html"><strong>Performance Analyst</strong>See what&rsquo;s working across your Influencer program, and why.</button><button type="button" class="fx-pick" data-href="Brief_Curator-tutorial-v1.html"><strong>Brief Curator</strong>Build, send and follow up on a brief for an Influencer.</button><button type="button" class="fx-pick" data-href="Influencer_Recruiter-tutorial-v1.html"><strong>Influencer Recruiter</strong>Discover new Influencers who fit your audience and goals.</button></section>' +
+    '<button type="button" data-next autofocus>Got it</button><div class="fx-pick-list" hidden><p class="fx-pick-q">Which product would you like to explore?</p><button type="button" class="fx-pick" data-href="PA-tutorial-v1.html"><strong>Performance Analyst</strong>See what&rsquo;s working across your Influencer program, and why.</button><button type="button" class="fx-pick" data-href="Brief_Curator-tutorial-v1.html"><strong>Brief Curator</strong>Build, send and follow up on a brief for an Influencer.</button><button type="button" class="fx-pick" data-href="Influencer_Recruiter-tutorial-v1.html"><strong>Influencer Recruiter</strong>Discover new Influencers who fit your audience and goals.</button></div></section>' +
     '<section hidden><h2>How would you like to learn?</h2><p data-intro></p>' +
     '<p>Or close this and explore the page at your own pace.</p>' +
     '<button type="button" data-guided>Start the guided walkthrough</button>' +
@@ -129,6 +129,7 @@ function FxTutorial(opt) {
     show(0);
     frame = requestAnimationFrame(tick);
   }
+  d.querySelector('[data-next]').addEventListener('click', choose);
   d.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-href]');
     if (!b) return;
@@ -142,9 +143,11 @@ function FxTutorial(opt) {
   // Esc never skips the notice: on the first step it moves on, on the second it means "on my own".
   d.addEventListener('cancel', function (e) { e.preventDefault(); if (parts[1].hidden) choose(); else alone(); });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.fx-walk-start')) start(); });
-  var picked; try { picked = sessionStorage.getItem('fx-picked'); sessionStorage.removeItem('fx-picked'); } catch (x) {}
+  var picked, picking;
+  try { picked = sessionStorage.getItem('fx-picked'); picking = sessionStorage.getItem('fx-choose'); sessionStorage.removeItem('fx-picked'); sessionStorage.removeItem('fx-choose'); } catch (x) {}
+  if (picking) { d.querySelector('[data-next]').hidden = true; d.querySelector('.fx-pick-list').hidden = false; }
   d.showModal();
   // No card starts out looking selected: some browsers focus the first button whatever autofocus says.
-  if (picked) choose(); else if (document.activeElement) document.activeElement.blur();
+  if (picked) choose(); else if (picking && document.activeElement) document.activeElement.blur();
   return (window.fxWalkthrough = { start: start, stop: stop });
 }

@@ -144,7 +144,6 @@ NOTICE = '''<style>
 .fx-notice { position: fixed; inset: 0; margin: auto; height: fit-content; width: calc(100% - 48px); max-width: 520px; padding: 32px; border: 0; border-radius: 8px; background: #fff; color: #263144;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); font: 400 16px/1.5 "Samsung SS Body", -apple-system, "Segoe UI", sans-serif; }
 .fx-notice::backdrop { background: rgba(0, 0, 0, 0.5); }
-.fx-notice:focus { outline: none; }
 .fx-notice h2 { margin: 0 0 12px; font: 700 24px/1.4 "Samsung SS Head", -apple-system, "Segoe UI", sans-serif; }
 .fx-notice p { margin: 0 0 12px; }
 .fx-notice blockquote { margin: 0 0 12px; padding: 12px 16px; border: 1px solid #d7e5f7; border-radius: 4px; background: #f6f9ff; }
@@ -155,6 +154,7 @@ NOTICE = '''<style>
 .fx-notice button.is-secondary { border: 1px solid #cecece; background: #fff; color: #263144; }
 .fx-notice button:focus-visible { outline: 2px solid #0380fe; outline-offset: 2px; }
 /* Product picker on the first step of the notice. */
+.fx-notice button[hidden] { display: none; }
 .fx-notice .fx-pick-q { margin: 24px 0 0; font-weight: 700; }
 .fx-notice button.fx-pick { height: auto; margin-top: 8px; padding: 14px 16px; border: 1px solid #cecece; background: #fff; color: #263144; text-align: left;
   font: 400 14px/1.4 "Samsung SS Body", -apple-system, "Segoe UI", sans-serif; }
@@ -184,12 +184,12 @@ NOTICE = '''<style>
 .fx-walk-card button:focus-visible { outline: 2px solid #0380fe; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .fx-walk-card { transition: none; } }
 </style>
-<dialog class="fx-notice" id="fx-notice" autofocus>
+<dialog class="fx-notice" id="fx-notice">
   <section aria-labelledby="fx-notice-1">
     <h2 id="fx-notice-1">This is a tutorial</h2>
     <p>For this walkthrough, every Influencer and every post on this page has been replaced with imaginary placeholders.</p>
     <p>The names, photos, posts and figures are illustrative examples only. They do not represent real people or real performance.</p>
-    <p class="fx-pick-q">Which product would you like to explore?</p><button type="button" class="fx-pick" data-href="PA-tutorial-v1.html"><strong>Performance Analyst</strong>See what&rsquo;s working across your Influencer program, and why.</button><button type="button" class="fx-pick" data-href="Brief_Curator-tutorial-v1.html"><strong>Brief Curator</strong>Build, send and follow up on a brief for an Influencer.</button><button type="button" class="fx-pick" data-href="Influencer_Recruiter-tutorial-v1.html"><strong>Influencer Recruiter</strong>Discover new Influencers who fit your audience and goals.</button>
+    <button type="button" data-next autofocus>Got it</button><div class="fx-pick-list" hidden><p class="fx-pick-q">Which product would you like to explore?</p><button type="button" class="fx-pick" data-href="PA-tutorial-v1.html"><strong>Performance Analyst</strong>See what&rsquo;s working across your Influencer program, and why.</button><button type="button" class="fx-pick" data-href="Brief_Curator-tutorial-v1.html"><strong>Brief Curator</strong>Build, send and follow up on a brief for an Influencer.</button><button type="button" class="fx-pick" data-href="Influencer_Recruiter-tutorial-v1.html"><strong>Influencer Recruiter</strong>Discover new Influencers who fit your audience and goals.</button></div>
   </section>
   <section aria-labelledby="fx-notice-2" hidden>
     <h2 id="fx-notice-2">How would you like to learn?</h2>
@@ -341,6 +341,7 @@ NOTICE = '''<style>
     return { start: start, stop: stop };
   })();
   window.fxWalkthrough = walk;
+  d.querySelector('[data-next]').addEventListener('click', choose);
   d.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-href]');
     if (!b) return;
@@ -353,10 +354,12 @@ NOTICE = '''<style>
   d.querySelector('[data-guided]').addEventListener('click', guided);
   // Esc never skips the notice: on the first step it moves on, on the second it means "on my own".
   d.addEventListener('cancel', function (e) { e.preventDefault(); if (steps[1].hidden) choose(); else alone(); });
-  var picked; try { picked = sessionStorage.getItem('fx-picked'); sessionStorage.removeItem('fx-picked'); } catch (x) {}
+  var picked, picking;
+  try { picked = sessionStorage.getItem('fx-picked'); picking = sessionStorage.getItem('fx-choose'); sessionStorage.removeItem('fx-picked'); sessionStorage.removeItem('fx-choose'); } catch (x) {}
+  if (picking) { d.querySelector('[data-next]').hidden = true; d.querySelector('.fx-pick-list').hidden = false; }
   d.showModal();
   // No card starts out looking selected: some browsers focus the first button whatever autofocus says.
-  if (picked) choose(); else if (document.activeElement) document.activeElement.blur();
+  if (picked) choose(); else if (picking && document.activeElement) document.activeElement.blur();
 })();
 </script>
 '''
